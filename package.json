@@ -1,6 +1,6 @@
 {
   "name": "roundtable",
-  "version": "3.9.1",
+  "version": "3.10.0",
   "private": true,
   "description": "Multi-agent adversarial review panel for Claude Code",
   "scripts": {

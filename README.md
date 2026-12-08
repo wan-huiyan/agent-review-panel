@@ -434,10 +434,10 @@ Both are activated by natural language or by `/roundtable:agent-review-panel` an
 
 ## Tests
 
-The test suite (529 tests) uses Node's built-in test runner — zero dependencies, requires Node ≥18:
+The test suite (543 tests) uses Node's built-in test runner — zero dependencies, requires Node ≥18:
 
 ```bash
-npm test                    # run all 529 tests
+npm test                    # run all 543 tests
 npm run test:triggers       # trigger classification
 npm run test:manifest       # manifest consistency + phase/opus enforcement
 npm run test:eval-suite     # eval suite integrity
@@ -531,6 +531,7 @@ See [CHANGELOG.md](CHANGELOG.md) for detailed version history and [ROADMAP.md](R
 
 | Version | Highlights |
 |---|---|
+| **v3.10** | **Stand-ins for real people are never panelists** — no agent the panel launches may stand in for a specific colleague or client (a named person, a stand-in skill, or an evidence profile): it would see the Context Brief and debate, have its profile copied into reports inside the reviewed repo, and give a recommendation that reads as the person's approval. The panel seats the generic role and points to the stand-in's own pre-read instead; job titles like "our CFO" are still seated as roles |
 | **v3.9** | **Reviewer addressing contract** — persistent reviewers are addressed by the `agentId` from their spawn result (a nameless subagent has no other address), and a `SendMessage` returning `success: false` is a failed agent, not a delivered message. Plus: the fresh-spawn fallback now reads its own prior state files, and a reviewer that could not see the code writes a BLOCKED file instead of its phase file so the Phase 13.5 gate catches it rather than counting it as a clean vote. **v3.9.1:** the debate-in-Workflow recipe no longer teaches a silently degraded run — it declares itself a compressed run, stamps a `COMPRESSED RUN` banner, and requires five stages including budget mode's consolidated verifier and a terminal Report stage that IS Phase 15.1 |
 | **v3.8** | **Orchestrator Efficiency Discipline** — the quality-free part of the turn diet becomes the default for *every* mode: persistent reviewers via SendMessage, batched launches, ≤50-word agent returns, no inter-phase narration, ≤40-turn target (measured pre-discipline run: 157 turns = 69% of cost). No review, debate, or verification work removed |
 | **v3.7** | **Budget mode** — explicit opt-in reduced-cost profile (~20–25% of full-run cost), targeting *measured* cost drivers: orchestrator turn diet (the measured 69%), 3 sonnet reviewers + opus judge, single debate round, consolidated verification, markdown-only output, `[BUDGET-MODE]` banner |
