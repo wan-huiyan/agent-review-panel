@@ -2,6 +2,45 @@
 
 All notable changes to Agent Review Panel.
 
+## [3.10.0] — 2026-12-08 — Stand-ins for real people are never panelists
+
+Some users keep private AI stand-ins for colleagues or client people: an evidence profile of how
+one named person reads and decides (for example, one built with
+[clone-an-imposter](https://github.com/wan-huiyan/clone-an-imposter)). Asked whether such a stand-in
+should sit on the panel, a check of the panel's own mechanics found that the existing rule *"if user
+specifies personas, use those"* would already seat one, with three consequences:
+
+| Panel mechanic | What it does to a stand-in |
+|---|---|
+| Every Phase 3 reviewer gets the Context Brief; Phases 5 and 7 show the other reviewers' findings | It "knows" repo details the real person never saw, the failure stand-ins are built to avoid |
+| Phase 15.2 copies every agent output, the full Context Brief and each persona's profile block verbatim; reports are usually written inside the reviewed repo | The profile and the in-character answers travel with a repo that may be shared or mirrored to a client |
+| Phase 7 has each reviewer give a final recommendation, from Accept as-is to Reject | A recommendation under a real person's name reads as their approval |
+
+Two more paths needed no user request: Phase 1 knowledge mining reads every
+`~/.claude/skills/*/SKILL.md` description, and a stand-in skill's description names the person and
+their client; and Assessment mode tailors its generated personas, including a Decision-Maker, to the
+deliverable, which could mean tailoring to a named client contact. No leak has been found so far.
+
+**Fix.**
+- **New subsection *Stand-ins for real people are never panelists*** under *Select Personas*. It
+  covers every agent the panel launches (panelists, Assessment mode's generated personas, Phase 13
+  verifiers) and fires on three things: a named individual; a stand-in skill, defined by what its
+  description says it does, not by folder name; or an evidence profile (`profile.md`, `personas/`,
+  `sources/`, `~/.claude/client-personas/`). A job title or audience with no name and no profile
+  ("our CFO") is a role and is still seated, labelled as a lens. The profile is never read into a
+  prompt, the Context Brief, `state/` or the orchestrator's own context. Instead the panel seats the
+  generic role (taken from the user's words or the stand-in's one-line description, recorded by role
+  only) and points the user to the stand-in's own pre-read, run after the panel and outside the repo.
+  A famous public figure used as a reasoning lens is not covered.
+- **Knowledge mining skips stand-in skills**, by the same definition.
+- **Assessment mode and Phase 13 Persona Matching** each gain one line pointing at the subsection.
+- **Edge Cases** gains one entry that points at the subsection instead of restating it.
+- 14 new tests (529 → 543), including a negative check that the rule carries no "if the user
+  insists" escape. Mutation-checked: weakening the prohibition, dropping the by-function definition,
+  or adding an override each fails its own test.
+
+No phase, template or report format changed.
+
 ## [3.9.1] — 2026-08-11 — The debate-in-Workflow recipe taught a silently degraded run
 
 The worked example at *Review-Mode Spectrum & Debate-in-Workflow* was presented as how to get the

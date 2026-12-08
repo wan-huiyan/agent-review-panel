@@ -1701,3 +1701,158 @@ describe("v3.9.1 debate-in-Workflow recipe cannot produce a silent skip", () => 
     );
   });
 });
+
+describe("v3.10.0 stand-ins for real people are never panelists", () => {
+  const HEADING = "### Stand-ins for real people are never panelists (v3.10.0)";
+  const start = skillMd.indexOf(HEADING);
+  const end = skillMd.indexOf("### Reasoning Strategy Assignment", start);
+  const section = skillMd.slice(start, end);
+  // Line wraps move with every edit; match the rule's words, not its layout.
+  const flat = (text) => text.replace(/\s+/g, " ");
+  const rule = flat(section);
+
+  it("the section sits in Phase 1, after Select Personas (guards the slice above)", () => {
+    assert.ok(start > 0, "the stand-in section must exist");
+    assert.ok(end > start, "the section must end at Reasoning Strategy Assignment, below it");
+    assert.ok(
+      start > skillMd.indexOf("### Select Personas with Agreement Intensity"),
+      "the section must follow Select Personas"
+    );
+    assert.ok(
+      start < skillMd.indexOf("## Phase 2:"),
+      "the section must be inside Phase 1, where personas are chosen"
+    );
+    assert.ok(section.length > 800, "the section must be non-trivial");
+  });
+
+  it("states the prohibition itself, for every agent the panel launches", () => {
+    assert.match(
+      rule,
+      /Do not seat a persona that stands in for a specific colleague, client or stakeholder, however it arrives/
+    );
+    assert.match(
+      rule,
+      /every agent the panel launches: Phase 3 panelists, Assessment mode's generated personas, and Phase 13 verification agents/,
+      "the guard must cover generated personas and verifiers, not only user-named panelists"
+    );
+  });
+
+  it("contains no escape hatch that would let a stand-in back in", () => {
+    assert.doesNotMatch(
+      rule,
+      /may seat|if the user insists|unless the user|at the user's request, seat/i,
+      "the rule must have no permissive override"
+    );
+  });
+
+  it("the user-specified-personas rule carries the stand-in exception", () => {
+    assert.match(
+      skillMd,
+      /If user specifies personas, use those, \*\*except a stand-in for a real, named person\*\*/,
+      "the rule that seats user-named personas must carry the exception"
+    );
+    assert.doesNotMatch(
+      skillMd,
+      /If user specifies personas, use those\. Otherwise/,
+      "the unconditional v3.9.1 wording must be gone"
+    );
+  });
+
+  it("names every way a stand-in can arrive, defined by what it does", () => {
+    assert.match(rule, /\*\*a named individual\*\*: "have <colleague> review it"/);
+    assert.match(rule, /a generated persona tailored to a named client contact/);
+    assert.match(
+      rule,
+      /\*\*a stand-in skill\*\*: any skill whose description says it impersonates, stands in for, or interviews an AI version of named people/,
+      "stand-in skills must be caught by function, not only by the imposter-* folder name"
+    );
+    assert.match(
+      rule,
+      /\*\*an evidence profile\*\*: a stand-in skill's `profile\.md`, `personas\/` or `sources\/` folder, or anything under `~\/\.claude\/client-personas\/`/
+    );
+  });
+
+  it("separates a role from a person, so job titles are still seated", () => {
+    assert.match(
+      rule,
+      /A job title or audience with no name and no profile \("our CFO", "a first-time user", "the client's finance team"\) is a role: seat it as asked/
+    );
+  });
+
+  it("keeps the profile out of every panel input, the orchestrator's included", () => {
+    assert.match(
+      rule,
+      /Never read a stand-in skill's body or profile into a reviewer prompt, the Context Brief, a `state\/` file, or your own context/
+    );
+  });
+
+  it("gives the three panel mechanics as the reasons", () => {
+    assert.match(rule, /\*\*It would know too much\.\*\* Every Phase 3 reviewer receives the Context Brief/);
+    assert.match(
+      rule,
+      /\*\*Its profile would leak\.\*\* Phase 15\.2 copies every agent output, the full Context Brief and each persona's profile block verbatim/
+    );
+    assert.match(
+      rule,
+      /\*\*Its vote would read as theirs\.\*\* Phase 7 has each reviewer give a final recommendation, from Accept as-is to Reject/
+    );
+  });
+
+  it("substitutes the generic role without mining the profile for it", () => {
+    assert.match(rule, /Seat the generic role that person would play/);
+    assert.match(
+      rule,
+      /do not open the stand-in's body or profile to find it/,
+      "choosing the substitute role must not leak the profile through the back door"
+    );
+    assert.match(rule, /with no traits taken from the profile/);
+    assert.match(rule, /recorded by role only, never the name/);
+  });
+
+  it("points to the stand-in's own pre-read, isolated and outside the repo", () => {
+    assert.match(
+      rule,
+      /run after the panel and outside the repo: a fresh agent given only the profile and the rendered deliverable/
+    );
+  });
+
+  it("does not over-apply to public-figure reasoning lenses", () => {
+    assert.match(
+      rule,
+      /A famous public figure used as a reasoning lens \("a Munger-style inversion reviewer"\) is not covered/
+    );
+  });
+
+  it("Assessment mode and Phase 13 point at the guard", () => {
+    assert.match(
+      flat(skillMd),
+      /Tailor each archetype's wording to the deliverable's actual domain and role, never to a named person \(see \*Stand-ins for real people are never panelists\*\)/
+    );
+    const matching = flat(
+      skillMd.slice(skillMd.indexOf("### Persona Matching"), skillMd.indexOf("### Capability Limits by Tier"))
+    );
+    assert.match(
+      matching,
+      /A verification persona is a role too, never a stand-in for a named person/
+    );
+  });
+
+  it("knowledge mining skips stand-in skills by function and by folder", () => {
+    const l0 = flat(
+      skillMd.slice(skillMd.indexOf("**L0 — Index scan"), skillMd.indexOf("**L1 — Summary scan"))
+    );
+    assert.ok(l0.length > 200, "the L0 block must be located");
+    assert.match(
+      l0,
+      /\*\*Skip stand-in skills\*\* \(v3\.10\.0\): any skill whose description says it impersonates, stands in for, or interviews an AI version of named people, including every `~\/\.claude\/skills\/imposter-\*\/`/
+    );
+  });
+
+  it("Edge Cases points at the section instead of restating it", () => {
+    const edge = skillMd.slice(skillMd.indexOf("## Edge Cases"));
+    assert.match(
+      edge,
+      /\*\*User asks for a real colleague or client as a reviewer \(v3\.10\.0\):\*\* never seated\. Handling is specified once, under \*\*Stand-ins for real people are never panelists\*\* in Phase 1\./
+    );
+  });
+});
