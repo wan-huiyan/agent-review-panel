@@ -19,7 +19,7 @@ description: >
   reduced cost. Uses specialist domain-expert reviewers.
 ---
 
-# Agent Review Panel v3.9.1
+# Agent Review Panel v3.10.0
 
 A multi-agent adversarial review system based on nine research foundations:
 ChatEval (ICLR 2024), AutoGen, Du et al. (ICML 2024), MachineSoM (ACL 2024),
@@ -243,6 +243,11 @@ the #1 cause of incorrect [CRITICAL] recommendations.**
      the work's content type, domain, and technology signals.
    - `~/.claude/skills/*/SKILL.md` — read only the YAML `description:` field
      (glob + grep for `^description:`). Match against detected content signals.
+     **Skip stand-in skills** (v3.10.0): any skill whose description says it
+     impersonates, stands in for, or interviews an AI version of named people,
+     including every `~/.claude/skills/imposter-*/`. Its description names the
+     person and their client, and the Context Brief is copied verbatim into the
+     process file. See *Stand-ins for real people are never panelists*.
    - `CLAUDE.md` — always load (small, high-authority).
 
    **L1 — Summary scan (~500 tokens each).** For L0-matched items only, read
@@ -275,7 +280,9 @@ the #1 cause of incorrect [CRITICAL] recommendations.**
 
 ### Select Personas with Agreement Intensity
 
-If user specifies personas, use those. Otherwise select 4 from content-type sets:
+If user specifies personas, use those, **except a stand-in for a real, named person**
+(see *Stand-ins for real people are never panelists* below). Otherwise select 4 from
+content-type sets:
 
 **For code/implementation:**
 1. **Correctness Hawk** (30%) — Bugs, logic errors, edge cases
@@ -308,13 +315,62 @@ GENERATE 4 domain-tailored adversarial personas (do not reuse the generic sets �
 2. **Executability / Operator** (90%) — "could I act on this tomorrow? name the concrete next step, number, or channel — any vagueness = a castle in the air."
 3. **Decision-Maker / ROI** (90%) — "would I fund or ship this? what's the measurable commitment, and is the claimed upside real or just baseline?"
 4. **Intent-Fidelity Critic** (90%) — "does this serve the *specific* brief/brand/audience — or would it read identically for a competitor? (apply the swap test in *Assessment Mode*.)"
-Tailor each archetype's wording to the deliverable's actual domain. *Worked example — a China beauty-brand strategy report:* 化妆品合规审查员 (regulatory, with veto) · 本土电商操盘手 (executability) · 比稿甲方 / ROI 审计官 (decision-maker) · 成分党品牌死忠 (intent fidelity). Reasoning strategies: adversarial simulation + first-principles.
+Tailor each archetype's wording to the deliverable's actual domain and role, never to a named person (see *Stand-ins for real people are never panelists*). *Worked example — a China beauty-brand strategy report:* 化妆品合规审查员 (regulatory, with veto) · 本土电商操盘手 (executability) · 比稿甲方 / ROI 审计官 (decision-maker) · 成分党品牌死忠 (intent fidelity). Reasoning strategies: adversarial simulation + first-principles.
 
 After base selection, auto-add signal-detected personas (up to 6 total).
 Replace Devil's Advocate first if at cap (keep ≥1 DA if panel ≥4).
 
 **CRITICAL: If work contains ANY code/SQL/config snippets, always include
 Code Quality Auditor — the #1 cause of missed details in v1.**
+
+### Stand-ins for real people are never panelists (v3.10.0)
+
+A panel persona is a **role** (Risk Assessor, Stakeholder Advocate), never a specific real person the
+user works with. This holds for every agent the panel launches: Phase 3 panelists, Assessment mode's
+generated personas, and Phase 13 verification agents. Do not seat a persona that stands in for a
+specific colleague, client or stakeholder, however it arrives:
+
+- **a named individual**: "have <colleague> review it", or a generated persona tailored to a named
+  client contact;
+- **a stand-in skill**: any skill whose description says it impersonates, stands in for, or
+  interviews an AI version of named people, for example `imposter-<name>` (built with
+  [clone-an-imposter](https://github.com/wan-huiyan/clone-an-imposter));
+- **an evidence profile**: a stand-in skill's `profile.md`, `personas/` or `sources/` folder, or
+  anything under `~/.claude/client-personas/`.
+
+**Role or person?** The guard fires only on those three. A job title or audience with no name and no
+profile ("our CFO", "a first-time user", "the client's finance team") is a role: seat it as asked and
+label it as a lens ("CFO lens"), not as the person.
+
+Never read a stand-in skill's body or profile into a reviewer prompt, the Context Brief, a `state/`
+file, or your own context.
+
+Three panel mechanics each break a stand-in:
+
+1. **It would know too much.** Every Phase 3 reviewer receives the Context Brief (repo docs, memory,
+   mined skills), and Phases 5 and 7 show it the other reviewers' findings. A stand-in must answer
+   from its profile alone, or it "understands" things the real person never saw.
+2. **Its profile would leak.** Phase 15.2 copies every agent output, the full Context Brief and each
+   persona's profile block verbatim; `state/` keeps per-persona files; and the reports are usually
+   written inside the reviewed repo, which may be shared or mirrored to a client. Notes on how a
+   named person thinks must not travel with it.
+3. **Its vote would read as theirs.** Phase 7 has each reviewer give a final recommendation, from
+   Accept as-is to Reject. Under a real person's name that reads as their approval, which no
+   stand-in may give.
+
+**Instead** (tell the user in one line, then carry on):
+- Seat the generic role that person would play: Stakeholder Advocate for a client decision-maker, a
+  domain specialist for a system owner. Take the role from the job title in the user's words or in
+  the stand-in's one-line description, or ask; do not open the stand-in's body or profile to find
+  it. The substitute's description is the generic role text, with no traits taken from the profile,
+  and the substitution is recorded by role only, never the name.
+- Point the user to the stand-in's own pre-read, run after the panel and outside the repo: a fresh
+  agent given only the profile and the rendered deliverable (clone-an-imposter's `/imposter-<name>`
+  works this way).
+
+A famous public figure used as a reasoning lens ("a Munger-style inversion reviewer") is not covered:
+it is a role with a reasoning strategy, with no private profile to leak and no one whose approval the
+vote could be mistaken for.
 
 ### Reasoning Strategy Assignment (DMAD, ICLR 2025)
 
@@ -1065,7 +1121,9 @@ they share a scarce resource (e.g., web search rate limits).
 ### Persona Matching
 
 Classify each claim's type and select the matching verification persona. VoltAgent
-agents are preferred when available; fall back to generic + focused prompt.
+agents are preferred when available; fall back to generic + focused prompt. A
+verification persona is a role too, never a stand-in for a named person (see
+*Stand-ins for real people are never panelists* in Phase 1).
 
 | Claim Type | Verification Persona | VoltAgent (preferred) |
 |---|---|---|
@@ -1697,7 +1755,7 @@ Tell user:
 - Counts: consensus points, disagreements, action items, verification verdicts
 - Top P0 action item (if any)
 - Note: HTML report requires internet connection for Tailwind CSS, Chart.js, and Prism.js CDNs
-- HTML footer should read "Agent Review Panel v3.9.1" (MUST match the full semver from `plugin.json` — update this line whenever the version is bumped)
+- HTML footer should read "Agent Review Panel v3.10.0" (MUST match the full semver from `plugin.json` — update this line whenever the version is bumped)
 
 ---
 
@@ -2273,6 +2331,7 @@ orchestrator window small.
 - **Prism.js CDN unreachable (v2.15):** If the Prism.js CDN fails to load, code evidence blocks render as unstyled `<pre><code>` elements (still readable, just without syntax colors). Wrap Prism calls in `try/catch` to prevent a CDN failure from breaking the page. This is consistent with the existing graceful-degradation approach for Tailwind and Chart.js CDN failures.
 - **Empty expandable sections (v2.15):** When a finding lacks data for any of the 10 accordion sections (e.g., no debate, no prior runs), render a "No {section} data" placeholder instead of omitting the section. Every expanded card must show all 10 sections in the same order for consistent structure. This prevents the v2.13 nice-shtern compliance gap where agents silently omitted the expand button when evidence fields were empty.
 - **Reviewer cannot see the work under review (v3.9.0):** usual cause is a reviewer subagent provisioned without `Bash`, so it cannot run `gh pr diff` or `git checkout`. Handling is specified once, under **Blocked reviewers** in Phase 3.
+- **User asks for a real colleague or client as a reviewer (v3.10.0):** never seated. Handling is specified once, under **Stand-ins for real people are never panelists** in Phase 1.
 
 For full prompt templates, see `references/prompt-templates.md`.
 For version history, see `references/changelog.md`.
