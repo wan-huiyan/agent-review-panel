@@ -103,7 +103,7 @@ Verbatim:
 The three real client-project invocations were all top-level main sessions:
 
 ```
-./-Users-huiyan-Documents-barryu-application-propensity/6e9cea27-…jsonl
+./-Users-huiyan-Documents-<client-project>/6e9cea27-…jsonl
 ./-Users-huiyan-Documents-DoodleRun/2a527bc5-…jsonl
 ./-Users-huiyan-Documents-wickes/8beaf90c-…jsonl
 ```
