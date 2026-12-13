@@ -405,7 +405,7 @@ Triggers when the work is a **subjective-quality deliverable** (a strategy repor
 
 **Report:** state mode = Assessment; per-axis scores *with the deductions that produced them*; swap-test result; out-of-band currency verdict; and the control-validation result (which personas passed / were dropped). If no control was run, cap confidence at Medium and say so.
 
-*Worked example (monksIQ China brand-report bake-off, 2026-06):* a 6-judge panel's four generic quality axes all saturated at 8–9.5 — a **no-data control scored as high as real reports** — and only an out-of-band freshness checklist plus adversarial domain personas (compliance-with-veto / e-commerce-operator / pitch-ROI / brand-fidelity) discriminated. Asked to design their own panel, the strongest models independently proposed subtract-points, the swap test, and this control-validation gate.
+*Worked example (brand-strategy report bake-off, 2026-06):* a 6-judge panel's four generic quality axes all saturated at 8–9.5 — a **no-data control scored as high as real reports** — and only an out-of-band freshness checklist plus adversarial domain personas (compliance-with-veto / e-commerce-operator / pitch-ROI / brand-fidelity) discriminated. Asked to design their own panel, the strongest models independently proposed subtract-points, the swap test, and this control-validation gate.
 
 ### VoltAgent Integration (v2.9)
 
