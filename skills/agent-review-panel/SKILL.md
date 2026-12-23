@@ -1001,7 +1001,7 @@ benchmark: 2/3 P0 findings were overstated after code investigation).
    knowledge bypass the Phase 12/13 dispute-verification pipeline entirely
    (because there is no dispute to trigger it). But all reviewers can be wrong
    the same way — shared model bias or shared domain knowledge gaps. In a real
-   engagement (PUMA GA4 audit, 2026-04-09), all 4 reviewers unanimously flagged
+   engagement (a client GA4 audit, 2026-04-09), all 4 reviewers unanimously flagged
    "50 months = GA4 360" as P0 without verifying whether 50 months is even a
    valid GA4 setting. The claim happened to be correct, but the panel had no
    mechanism to verify it. If the source data had been wrong, the panel would
