@@ -1,11 +1,13 @@
 # Method: personas, schema, disciplines, report template
 
-> **Lineage — built on [agent-review-panel](https://github.com/wan-huiyan/agent-review-panel).** The
-> panel pipeline below (independent review → debate → completeness audit → verification → supreme
-> judge), the persona/agreement-intensity/reasoning-strategy system, and the sycophancy/groupthink
-> checks are agent-review-panel's. Discipline D1 (web-verified differentiation) is a port of that
-> skill's **Live-State Claim Discipline**, and the Recommended-Fix block (§7) mirrors its
-> "Fix Recommendation" card. This skill specializes that engine to the existence axis.
+> **Lineage — part of the `roundtable` plugin, next to agent-review-panel.** The panel pipeline below
+> (independent review → cross-examination → completeness audit → verification → supreme judge), the
+> persona/agreement-intensity/reasoning-strategy system, and the sycophancy/groupthink checks are
+> agent-review-panel's. Discipline D1 (web-verified differentiation) is a port of that skill's
+> **Live-State Claim Discipline**, and the Recommended-Fix block (§7) mirrors its "Fix Recommendation"
+> card. This skill specializes that engine to the existence axis.
+
+Field names keep the word `artifact`: it means one project in the set under review.
 
 Table of contents:
 1. The five existence personas (reviewer prompts + reasoning strategies)
@@ -34,9 +36,13 @@ fact-grounded brief and the local repo paths.
 | **Devil's Advocate (Delete-It-All)** | 20% | Analogical (known failure patterns) | MANDATE: argue the strongest case to KILL or CONSOLIDATE every artifact. Default to KILL; make each KEEP be earned. What's the laziest alternative that makes this unnecessary (an existing tool, a one-liner, a manual habit)? Name the sunk-cost fallacy. |
 | **Competitive Analyst** | — | Adversarial verification | Rule on DIFFERENTIATION / MOAT. **Must WEB-VERIFY** the real current feature sets of competitor/external tools — never assert from memory. The core question: is each artifact defensibly different, or a reinvention of something better that already exists? Concentrate on the un-sunk / highest-value artifacts. |
 
-Use a web-tool-capable agent for the Competitive Analyst and the fact-checker (e.g. workflow
-`agentType: 'voltagent-research:competitive-analyst'` or `'general-purpose'`; or agent-review-panel's
-Security/Research personas). Everyone else can be the default reviewer.
+Use a web-tool-capable agent for the Competitive Analyst and the fact-checker. The default
+`general-purpose` agent is enough. `voltagent-research:competitive-analyst` comes from an optional
+third-party plugin: use it only if it is installed, and fall back to the default agent if it is not.
+Everyone else can be the default reviewer.
+
+**Agent ceiling: 9.** Five reviewers, one cross-examiner (who also does the completeness audit), one
+fact-checker and one judge make eight; the ninth is the analyst's relaunch without the specialist type.
 
 ---
 
@@ -73,7 +79,7 @@ Judge (Phase 5):
       "artifact": "", "verdict": "", "confidence": "", "one_line": "", "reasoning": "", "key_action": "",
       "remediation": {
         "steps": ["ordered concrete actions — commands/files, not 'consolidate it'"],
-        "executor": "who runs it: skill-portfolio-audit | skill-sync | git/gh | manual | none",
+        "executor": "who runs it: git/gh | manual | a tool the user actually has | none",
         "blast_radius": "what else it touches / could break (citations, installs, dependents, open PRs)",
         "effort": "S | M | L",
         "verification": "the single check that proves the fix landed"
@@ -101,7 +107,7 @@ differentiator struck. Another reviewer feared a competitor's "contribution grap
 it visualizes *token volume*, not outcomes → REFUTED as a threat. Verdicts must move on verified facts.
 
 **D2 — Pin to existence, not quality.** If a reviewer writes "the README is missing a screenshot,"
-that's a `skill-portfolio-audit` finding, not an existence finding. Redirect to "would a user ever
+that is a quality finding, not an existence finding. Redirect to "would a user ever
 discover/choose this" — discoverability bears on existence; polish doesn't.
 
 **D3 — Public vs private reframe.** *Example:* a tool was reviewed as if it competed with public
@@ -125,7 +131,7 @@ moat** — it's trivially copied. Distinctive ≠ defensible. Say which one you 
 
 **D7 — Shared base model → correlated blind spots.** All reviewers share a base model, so they can be
 wrong the same way. State this in the report. The completeness audit + fact-check are the counter; the
-debate's groupthink flag catches reflex consensus.
+cross-check's groupthink flag catches reflex consensus.
 
 **Bonus discipline — verify, don't trust your own narration.** When a harness/system-reminder says a
 file "was modified," it shows the *changed* lines, not a guarantee about the rest. Diff against your
@@ -140,8 +146,8 @@ own earlier read before asserting *what* changed or attributing intent to it. (S
 > verdict table. The user explicitly invited KILL verdicts — do NOT default to "everything is fine";
 > if the evidence supports KILL/CONSOLIDATE/PIVOT, say so plainly. But don't manufacture drama: where
 > daily use or *verified* differentiation justifies KEEP, say KEEP with confidence.
-> Inputs: the round-0 verdict matrix, the debate (changes/holds/groupthink), the completeness audit,
-> and the competitive fact-check. **Weight the fact-check over any reviewer claim made from memory.**
+> Inputs: the round-0 verdict matrix, the cross-check (disagreements, groupthink, missed angles),
+> the competitive fact-check, and the list of anything that did not run. **Weight the fact-check over any reviewer claim made from memory.**
 > Honour asymmetric emphasis (the un-sunk artifact's decision is the centrepiece). Preserve dissent
 > rather than averaging it away. For daily-used artifacts, rule on coupling, not existence.
 
@@ -152,7 +158,8 @@ own earlier read before asserting *what* changed or attributing intent to it. (S
 ```markdown
 # Portfolio Existence Review — should these exist at all?
 **Reviewed:** {artifacts}  |  **Date:** {date}
-**Panel:** {N} existence-pinned reviewers + completeness auditor + competitive fact-checker + judge
+**Weakened run:** {what did not run or could not be checked, or delete this line}
+**Panel:** {N} existence-pinned reviewers + cross-examiner + competitive fact-checker + judge
 **Review axis:** should-this-exist (redundancy / differentiation / solo-maintainer cost / coherence) — NOT quality
 **Headline verdict:** {3-5 sentences}  |  **Existence-coherence: {X}/10**
 
@@ -240,7 +247,7 @@ load-bearing for. Check dependents BEFORE retiring anything.
 - *Worked example:* bundle whose name no longer matches its contents. **Fix:** 1. split the off-axis
   sub-track into its own correctly-named bundle; 2. rewrite the umbrella description to the remaining
   scope; 3. regenerate the plugin count FROM the tree so manifests can't drift. **Executor:** `git`/`gh`
-  + `skill-portfolio-audit` for the doc rewrite. **Blast radius:** install paths for the moved plugins;
+  + a manual doc rewrite. **Blast radius:** install paths for the moved plugins;
   the umbrella's existing users. **Effort:** L. **Verify:** both marketplaces resolve; counts match the
   tree; moved plugins install from the new home.
 

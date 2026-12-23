@@ -1,8 +1,10 @@
 {
-  "skill": "skill-portfolio-existence-review",
+  "skill_name": "skill-portfolio-existence-review",
+  "version": "1.2.0",
   "description": "Trigger-coverage eval suite for the SKILL.md frontmatter description. Every prompt is sourced, so a reviewer can check the provenance of each row rather than taking the sample on faith.",
   "sources": {
-    "readme": "README.md quick-start block (lines 27-28) and the follow-on example block (lines 46-48), verbatim.",
+    "readme": "Example prompts from the README of the standalone repo this skill came from, verbatim.",
+    "widened": "Projects that are not skills: libraries, apps, product features.",
     "quoted": "The 11 quoted trigger phrases in the SKILL.md description, verbatim, each turned into the utterance a user would actually type.",
     "paraphrase": "Hand-written paraphrases of the same intents in vocabulary the description does NOT contain. These are the rows that can genuinely regress when text is cut.",
     "routing": "Negatives taken one-for-one from the description's own NOT-for list. These name a sibling skill; the skill must not fire on them.",
@@ -37,12 +39,17 @@
     { "prompt": "is my skill actually differentiated from the competitor tools out there?", "should_trigger": true, "source": "paraphrase" },
     { "prompt": "these two repos of mine overlap a lot -- should one absorb the other?", "should_trigger": true, "source": "paraphrase" },
 
-    { "prompt": "polish the README and badges on my skill and fix the factual errors in it", "should_trigger": false, "source": "routing", "routes_to": "skill-portfolio-audit" },
-    { "prompt": "which repo should this skill actually live in?", "should_trigger": false, "source": "routing", "routes_to": "skill-portfolio-repo-placement-scan" },
+    { "prompt": "polish the README and badges on my skill and fix the factual errors in it", "should_trigger": false, "source": "routing", "routes_to": "none" },
+    { "prompt": "which repo should this skill actually live in?", "should_trigger": false, "source": "routing", "routes_to": "none" },
     { "prompt": "which of my installed skills are dormant and never get used?", "should_trigger": false, "source": "routing", "routes_to": "ecosystem-audit" },
     { "prompt": "score the structural quality of this one SKILL.md file", "should_trigger": false, "source": "routing", "routes_to": "schliff" },
     { "prompt": "sync my installed skills with their upstream repos", "should_trigger": false, "source": "routing", "routes_to": "skill-sync" },
     { "prompt": "build and publish a brand new skill for me", "should_trigger": false, "source": "routing", "routes_to": "skill-creator" },
+
+    { "prompt": "we maintain five internal libraries. which should we keep and which should we stop maintaining?", "should_trigger": true, "source": "widened" },
+    { "prompt": "are the three dashboards we built redundant with each other or with an off-the-shelf tool?", "should_trigger": true, "source": "widened" },
+    { "prompt": "should this product feature exist at all, or does an existing service already do it?", "should_trigger": true, "source": "widened" },
+    { "prompt": "review this implementation plan from several perspectives", "should_trigger": false, "source": "routing", "routes_to": "agent-review-panel" },
 
     { "prompt": "review this pull request for bugs", "should_trigger": false, "source": "offtopic" },
     { "prompt": "write unit tests for this module", "should_trigger": false, "source": "offtopic" },
