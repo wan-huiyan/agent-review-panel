@@ -1,0 +1,54 @@
+{
+  "skill": "skill-portfolio-existence-review",
+  "description": "Trigger-coverage eval suite for the SKILL.md frontmatter description. Every prompt is sourced, so a reviewer can check the provenance of each row rather than taking the sample on faith.",
+  "sources": {
+    "readme": "README.md quick-start block (lines 27-28) and the follow-on example block (lines 46-48), verbatim.",
+    "quoted": "The 11 quoted trigger phrases in the SKILL.md description, verbatim, each turned into the utterance a user would actually type.",
+    "paraphrase": "Hand-written paraphrases of the same intents in vocabulary the description does NOT contain. These are the rows that can genuinely regress when text is cut.",
+    "routing": "Negatives taken one-for-one from the description's own NOT-for list. These name a sibling skill; the skill must not fire on them.",
+    "offtopic": "Negatives with no portfolio-strategy content at all. Separation against THIS subset is the number that means what it says -- see the note in scripts/score_trigger_coverage.py."
+  },
+  "triggers": [
+    { "prompt": "i've got 8 skills published on github and i'm not sure half of them should still exist. help me figure out which to kill or merge.", "should_trigger": true, "source": "readme" },
+    { "prompt": "is my new token-cost dashboard just a reskin of ccusage, or actually different?", "should_trigger": true, "source": "readme" },
+    { "prompt": "should i keep building this skill or is it pointless because that tool already does it?", "should_trigger": true, "source": "readme" },
+    { "prompt": "are memory-hygiene and ecosystem-audit redundant? should one absorb the other?", "should_trigger": true, "source": "readme" },
+
+    { "prompt": "do my published skills/repos make sense to exist", "should_trigger": true, "source": "quoted" },
+    { "prompt": "should I keep / kill / merge this skill", "should_trigger": true, "source": "quoted" },
+    { "prompt": "is my tool redundant with ccusage", "should_trigger": true, "source": "quoted" },
+    { "prompt": "is it just a reskin of an existing tool", "should_trigger": true, "source": "quoted" },
+    { "prompt": "audit my skill portfolio strategically", "should_trigger": true, "source": "quoted" },
+    { "prompt": "which of these repos earn their keep", "should_trigger": true, "source": "quoted" },
+    { "prompt": "should I keep building this", "should_trigger": true, "source": "quoted" },
+    { "prompt": "is there real differentiation here", "should_trigger": true, "source": "quoted" },
+    { "prompt": "are any of my skills pointless", "should_trigger": true, "source": "quoted" },
+    { "prompt": "is this a skin on a solved problem?", "should_trigger": true, "source": "quoted" },
+    { "prompt": "run an existence review over my published skills and plugin bundles", "should_trigger": true, "source": "quoted" },
+
+    { "prompt": "do all of these repos actually deserve to exist, or should some be merged together?", "should_trigger": true, "source": "paraphrase" },
+    { "prompt": "should I retire this plugin bundle or keep paying to maintain it?", "should_trigger": true, "source": "paraphrase" },
+    { "prompt": "my CLI overlaps with an existing open source project -- is there a real moat here?", "should_trigger": true, "source": "paraphrase" },
+    { "prompt": "which of my published plugin bundles are worth their maintenance cost?", "should_trigger": true, "source": "paraphrase" },
+    { "prompt": "take a strategic look at everything I have shipped and tell me what to cut", "should_trigger": true, "source": "paraphrase" },
+    { "prompt": "half my published tools feel pointless, tell me which ones to shut down", "should_trigger": true, "source": "paraphrase" },
+    { "prompt": "before I invest more in this dashboard, does it duplicate something that already exists?", "should_trigger": true, "source": "paraphrase" },
+    { "prompt": "give me a keep, consolidate, kill or pivot verdict for each of my repos", "should_trigger": true, "source": "paraphrase" },
+    { "prompt": "is my skill actually differentiated from the competitor tools out there?", "should_trigger": true, "source": "paraphrase" },
+    { "prompt": "these two repos of mine overlap a lot -- should one absorb the other?", "should_trigger": true, "source": "paraphrase" },
+
+    { "prompt": "polish the README and badges on my skill and fix the factual errors in it", "should_trigger": false, "source": "routing", "routes_to": "skill-portfolio-audit" },
+    { "prompt": "which repo should this skill actually live in?", "should_trigger": false, "source": "routing", "routes_to": "skill-portfolio-repo-placement-scan" },
+    { "prompt": "which of my installed skills are dormant and never get used?", "should_trigger": false, "source": "routing", "routes_to": "ecosystem-audit" },
+    { "prompt": "score the structural quality of this one SKILL.md file", "should_trigger": false, "source": "routing", "routes_to": "schliff" },
+    { "prompt": "sync my installed skills with their upstream repos", "should_trigger": false, "source": "routing", "routes_to": "skill-sync" },
+    { "prompt": "build and publish a brand new skill for me", "should_trigger": false, "source": "routing", "routes_to": "skill-creator" },
+
+    { "prompt": "review this pull request for bugs", "should_trigger": false, "source": "offtopic" },
+    { "prompt": "write unit tests for this module", "should_trigger": false, "source": "offtopic" },
+    { "prompt": "deploy the app to production", "should_trigger": false, "source": "offtopic" },
+    { "prompt": "bump the package version to 2.0.0", "should_trigger": false, "source": "offtopic" },
+    { "prompt": "explain how this function works", "should_trigger": false, "source": "offtopic" },
+    { "prompt": "set up a CI workflow for my node project", "should_trigger": false, "source": "offtopic" }
+  ]
+}
