@@ -194,7 +194,7 @@ I reproduced DA-1's primary marker independently:
 ```
 $ grep -rl '"skill":"roundtable:agent-review-panel"' ~/.claude/projects
 MAIN: 3      SUBAGENT: 0
-  -Users-huiyan-Documents-DoodleRun/2a527bc5-....jsonl
+  -Users-huiyan-Documents-<other-project>/2a527bc5-....jsonl
   -Users-huiyan-Documents-<client-project>/8beaf90c-....jsonl
   -Users-huiyan-Documents-<client-project>/6e9cea27-....jsonl
 corpus: 156 main .jsonl, 1847 subagent .jsonl
@@ -269,7 +269,7 @@ Verbatim results:
 ```
 
 **(b) Called from both halves of the row the doc denies.** Main sessions: 8 calls in
-`…-learning-traffic/53160daf-….jsonl`, 4 in `…-<client-project>/76020d78-….jsonl`, and
+`…-<other-project>/53160daf-….jsonl`, 4 in `…-<client-project>/76020d78-….jsonl`, and
 others. Subagents: 2 calls in `…/subagents/agent-a0b6443627a28a8b4.jsonl` and 1 in
 `…/subagents/workflows/wf_de629049-114/agent-a33ae5493de458b43.jsonl`.
 

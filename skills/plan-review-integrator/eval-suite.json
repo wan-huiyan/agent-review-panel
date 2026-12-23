@@ -1,5 +1,5 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "skill": "plan-review-integrator",
   "triggers": [
     {"prompt": "update the plan with review findings", "should_trigger": true},

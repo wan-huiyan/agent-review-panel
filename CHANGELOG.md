@@ -2,6 +2,22 @@
 
 All notable changes to Agent Review Panel.
 
+## [3.11.0] — 2026-12-23 — Existence review joins the plugin; a benchmark to run
+
+- **New skill `skill-portfolio-existence-review`**, moved in from its standalone repo and widened from
+  skills to any set of projects. Its workflow launched 13 agents and named an agent type that comes from
+  an optional third-party plugin. It now launches at most 9 (one cross-check replaces the five-way
+  debate), falls back to the default agent, refuses to start on empty input, and returns a list of what
+  did not run.
+- **`plan-review-integrator` 2.0.2:** removed an install command for a plugin the marketplace does not
+  list.
+- **`benchmarks/planted-faults/`:** five invented files with known faults, four arms, a scorer. Not run;
+  no results yet.
+- README: the first screen says that weakened runs are labelled and that one reviewer is a strong
+  baseline.
+
+No panel phase, template or report format changed.
+
 ## [3.10.0] — 2026-12-08 — Stand-ins for real people are never panelists
 
 Some users keep private AI stand-ins for colleagues or client people: an evidence profile of how
