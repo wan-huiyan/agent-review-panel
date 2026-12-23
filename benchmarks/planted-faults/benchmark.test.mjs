@@ -181,7 +181,12 @@ describe("benchmark: prepare.mjs", () => {
     const commands = readFileSync(join(out, "commands.sh"), "utf-8").split("\n").filter((l) => l.startsWith("(cd "));
     for (const line of commands) {
       assert.equal(line.includes("--plugin-dir"), /\/w\/[cd]\//.test(line), line);
-      assert.doesNotMatch(line, /Bash,|Bash'|WebSearch|bypassPermissions/, line);
+      const allowed = line.match(/--allowedTools '([^']*)'/)[1];
+      assert.doesNotMatch(allowed, /(^|,)(Bash|WebSearch|WebFetch)(,|$)/, line);
+      assert.match(line, /--disallowedTools 'WebSearch,WebFetch/, line);
+      // The one-reviewer arm must not be able to start other agents.
+      assert.equal(/--disallowedTools '[^']*Agent/.test(line), /\/w\/a\//.test(line), line);
+      assert.doesNotMatch(line, /bypassPermissions/, line);
     }
     rmSync(parent, { recursive: true, force: true });
   });

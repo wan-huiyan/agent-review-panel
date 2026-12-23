@@ -31,6 +31,9 @@ const TOOLS = {
   "panel-debate": `Read,Glob,Grep,Skill,Agent,Write,Edit,${GIT_READS}`,
 };
 
+/** No arm gets the web. The one-reviewer arm also cannot start other agents. */
+const DENIED = { single: "WebSearch,WebFetch,Agent,Task" };
+
 function fail(message) {
   console.error(`prepare: ${message}`);
   process.exit(2);
@@ -104,7 +107,7 @@ function main(argv) {
         const plugin = arm.startsWith("panel") ? ` --plugin-dir ${quote(join(out, "plugin"))}` : "";
         commands.push(
           `(cd ${quote(dir)} && CLAUDE_CONFIG_DIR=${quote(join(out, "config"))} claude -p "$(cat ${quote(promptFile)})"` +
-            ` --model "$MODEL" --effort high --permission-mode acceptEdits --allowedTools ${quote(TOOLS[arm])}${plugin}` +
+            ` --model "$MODEL" --effort high --permission-mode acceptEdits --allowedTools ${quote(TOOLS[arm])} --disallowedTools ${quote(DENIED[arm] ?? "WebSearch,WebFetch")}${plugin}` +
             ` --output-format json < /dev/null > ${quote(join(out, "raw", `${arm}.${doc}.${run}.json`))})`
         );
       }
