@@ -19,7 +19,7 @@ description: >
   reduced cost. Uses specialist domain-expert reviewers.
 ---
 
-# Agent Review Panel v3.10.0
+# Agent Review Panel v3.11.0
 
 A multi-agent adversarial review system based on nine research foundations:
 ChatEval (ICLR 2024), AutoGen, Du et al. (ICML 2024), MachineSoM (ACL 2024),
@@ -315,7 +315,7 @@ GENERATE 4 domain-tailored adversarial personas (do not reuse the generic sets �
 2. **Executability / Operator** (90%) — "could I act on this tomorrow? name the concrete next step, number, or channel — any vagueness = a castle in the air."
 3. **Decision-Maker / ROI** (90%) — "would I fund or ship this? what's the measurable commitment, and is the claimed upside real or just baseline?"
 4. **Intent-Fidelity Critic** (90%) — "does this serve the *specific* brief/brand/audience — or would it read identically for a competitor? (apply the swap test in *Assessment Mode*.)"
-Tailor each archetype's wording to the deliverable's actual domain and role, never to a named person (see *Stand-ins for real people are never panelists*). *Worked example — a China beauty-brand strategy report:* 化妆品合规审查员 (regulatory, with veto) · 本土电商操盘手 (executability) · 比稿甲方 / ROI 审计官 (decision-maker) · 成分党品牌死忠 (intent fidelity). Reasoning strategies: adversarial simulation + first-principles.
+Tailor each archetype's wording to the deliverable's actual domain and role, never to a named person (see *Stand-ins for real people are never panelists*). *Worked example — a brand-strategy report:* regulatory compliance reviewer (with veto) · e-commerce operator (executability) · the buyer's ROI auditor (decision-maker) · loyal customer (intent fidelity). Reasoning strategies: adversarial simulation + first-principles.
 
 After base selection, auto-add signal-detected personas (up to 6 total).
 Replace Devil's Advocate first if at cap (keep ≥1 DA if panel ≥4).
@@ -1755,7 +1755,7 @@ Tell user:
 - Counts: consensus points, disagreements, action items, verification verdicts
 - Top P0 action item (if any)
 - Note: HTML report requires internet connection for Tailwind CSS, Chart.js, and Prism.js CDNs
-- HTML footer should read "Agent Review Panel v3.10.0" (MUST match the full semver from `plugin.json` — update this line whenever the version is bumped)
+- HTML footer should read "Agent Review Panel v3.11.0" (MUST match the full semver from `plugin.json` — update this line whenever the version is bumped)
 
 ---
 

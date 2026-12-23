@@ -194,7 +194,7 @@ I reproduced DA-1's primary marker independently:
 ```
 $ grep -rl '"skill":"roundtable:agent-review-panel"' ~/.claude/projects
 MAIN: 3      SUBAGENT: 0
-  -Users-huiyan-Documents-DoodleRun/2a527bc5-....jsonl
+  -Users-huiyan-Documents-<other-project>/2a527bc5-....jsonl
   -Users-huiyan-Documents-<client-project>/8beaf90c-....jsonl
   -Users-huiyan-Documents-<client-project>/6e9cea27-....jsonl
 corpus: 156 main .jsonl, 1847 subagent .jsonl

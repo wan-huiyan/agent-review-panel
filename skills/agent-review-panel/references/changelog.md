@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.11.0 (2026-12-23) — Existence review joins the plugin
+
+No panel change. The plugin gains `skill-portfolio-existence-review` (at most 9 agents, falls back without the specialist agent type), and `plan-review-integrator` 2.0.2 drops an install line for an unlisted plugin. See root `CHANGELOG.md`.
+
 ## v3.10.0 (2026-12-08) — Stand-ins for real people are never panelists
 
 The rule "if user specifies personas, use those" would seat a private stand-in for a real colleague or client (an evidence profile, e.g. built with clone-an-imposter). On the panel it receives the Context Brief and the debate, so it knows things the real person never saw; Phase 15.2 copies its outputs and profile block verbatim into reports usually written inside the reviewed repo; and its Phase 7 recommendation reads as the person's approval. New subsection under *Select Personas* covers every agent the panel launches (panelists, Assessment-mode personas, Phase 13 verifiers) and refuses a named individual, a stand-in skill (defined by what it does) or an evidence profile; a job title with no name and no profile is still a role. The panel seats the generic role (recorded by role only, never mined from the profile) and points to the stand-in's own pre-read outside the repo. Knowledge mining skips stand-in skills. Public-figure reasoning lenses are not covered. Tests 529 → 543.

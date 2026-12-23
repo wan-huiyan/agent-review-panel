@@ -1,0 +1,1 @@
+Review {FILE} in this folder. Work on your own and do not start other agents. List every problem that would make the file give a wrong, unsafe or unworkable result when used as it describes. For each give the line, the problem and a severity (high, medium or low). Leave style out. Do not run or change the file.

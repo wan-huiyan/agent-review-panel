@@ -24,6 +24,7 @@ handle is `roundtable@agent-review-panel`.
 | pre-v2.16.1 | `plugin` (bare) | `agent-review-panel@plugin` |
 | v2.16.1 – v2.x | `wan-huiyan-agent-review-panel` | `agent-review-panel@wan-huiyan-agent-review-panel` |
 | pre-v3.0 (`plan-review-integrator` was standalone) | `wan-huiyan-plan-review-integrator` | `plan-review-integrator@wan-huiyan-plan-review-integrator` |
+| pre-v3.11 (`skill-portfolio-existence-review` was standalone) | `wan-huiyan-skill-portfolio-existence-review` | `skill-portfolio-existence-review@wan-huiyan-skill-portfolio-existence-review` |
 | **v3.0+** | **`agent-review-panel`** | **`roundtable@agent-review-panel`** |
 
 ## Migrate from any pre-v3.0 install
@@ -37,7 +38,7 @@ claude plugin marketplace remove wan-huiyan-agent-review-panel
 claude plugin uninstall plan-review-integrator@wan-huiyan-plan-review-integrator
 claude plugin marketplace remove wan-huiyan-plan-review-integrator
 
-# Install the current bundle (one plugin, both skills)
+# Install the current bundle (one plugin, all its skills)
 claude plugin marketplace add wan-huiyan/agent-review-panel
 claude plugin install roundtable@agent-review-panel
 ```
@@ -57,7 +58,19 @@ Restart your Claude Code session. Verify:
 
 ```bash
 ls ~/.claude/plugins/cache/agent-review-panel/
-# expected: roundtable  (one plugin dir; both skills live inside it)
+# expected: roundtable  (one plugin dir; the skills live inside it)
+```
+
+## From the standalone existence-review plugin (v3.11)
+
+`skill-portfolio-existence-review` now ships inside `roundtable`. Remove the standalone plugin so the
+two copies do not both answer, then update:
+
+```bash
+claude plugin uninstall skill-portfolio-existence-review@wan-huiyan-skill-portfolio-existence-review
+claude plugin marketplace remove wan-huiyan-skill-portfolio-existence-review
+claude plugin marketplace update agent-review-panel
+claude plugin update roundtable@agent-review-panel
 ```
 
 ## Stale-state cleanup (when uninstall isn't enough)
