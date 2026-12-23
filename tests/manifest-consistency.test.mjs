@@ -337,3 +337,23 @@ describe("Manifest consistency", () => {
     });
   }
 });
+
+// Every "install <plugin>@<this marketplace>" line a reader can copy must name a plugin the
+// marketplace really lists. MIGRATION.md is left out: it records old commands on purpose.
+describe("Install lines name a plugin the marketplace lists", () => {
+  const listed = marketplaceJson.plugins.map((p) => p.name);
+  const pages = [
+    "README.md",
+    "TROUBLESHOOTING.md",
+    ...skills.map((s) => `skills/${s.dirName}/SKILL.md`),
+    ...skills.map((s) => `skills/${s.dirName}/README.md`),
+  ].filter((p) => existsSync(resolve(ROOT, p)));
+  const pattern = new RegExp(`install ([a-z0-9-]+)@${marketplaceJson.name}\\b`, "g");
+
+  for (const page of pages) {
+    it(page, () => {
+      const named = [...readFileSync(resolve(ROOT, page), "utf-8").matchAll(pattern)].map((m) => m[1]);
+      assert.deepEqual(named.filter((n) => !listed.includes(n)), []);
+    });
+  }
+});
