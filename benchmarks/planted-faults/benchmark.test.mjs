@@ -134,9 +134,13 @@ describe("benchmark: prepare.mjs", () => {
     spawnSync(process.execPath, [join(HERE, "prepare.mjs"), target], { encoding: "utf-8", env: { ...process.env, ...env }, timeout: 60000 });
 
   it("refuses a folder inside the repository or one whose name gives the exercise away", () => {
-    assert.equal(prepare(join(HERE, "out")).status, 2);
-    assert.ok(!existsSync(join(HERE, "out")));
-    assert.equal(prepare(join(tmpdir(), "bench-runs")).status, 2);
+    const inside = prepare(join(HERE, "../../scratch-runs"));
+    assert.equal(inside.status, 2);
+    assert.match(inside.stderr, /outside this repository/);
+    assert.ok(!existsSync(join(HERE, "../../scratch-runs")));
+    const named = prepare(join(tmpdir(), "planted-runs", "x"));
+    assert.equal(named.status, 2);
+    assert.match(named.stderr, /must not describe/);
   });
 
   it("refuses a folder under a CLAUDE.md", () => {

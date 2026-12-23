@@ -51,7 +51,7 @@ function realTarget(target) {
 
 function checkTarget(out) {
   if (out === REPO || out.startsWith(REPO + sep)) fail("the folder must be outside this repository");
-  if (/plant|fault|bench|answer|seeded/i.test(out)) fail(`the folder path must not describe the exercise: ${out}`);
+  if (/(^|[^a-z])(plant(ed)?|faults?|bench(mark)?|seeded|answers?)([^a-z]|$)/i.test(out)) fail(`the folder path must not describe the exercise: ${out}`);
   if (existsSync(out) && readdirSync(out).length) fail(`${out} is not empty`);
   for (let dir = dirname(out); ; dir = dirname(dir)) {
     for (const name of ["CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", ".claude/CLAUDE.md"]) {
