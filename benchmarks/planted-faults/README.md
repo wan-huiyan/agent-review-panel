@@ -29,7 +29,7 @@ MODEL=opus bash /tmp/review-runs/commands.sh
 ```
 
 The panel runs cost money: the plugin's README estimates a few dollars each, and one measured full run
-on a large input cost $162. Try one `panel-debate` line first.
+that started with a large context cost $162. Try one `panel-debate` line first.
 
 **Keep the key away from the reviewers.** Never run an arm inside this repository. `prepare.mjs` copies
 only the file under review into each run folder, and copies only `.claude-plugin/` and `skills/` into the

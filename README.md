@@ -2,7 +2,11 @@
 
 # Agent Review Panel
 
-**4–6 AI reviewers independently evaluate your code, plan, or docs, debate each other's findings, then a judge resolves disagreements.** A [Claude Code](https://claude.ai/code) plugin that orchestrates structured multi-stance review. Each run costs roughly **$3–$20** in Opus tokens and takes **6–15 minutes** — built for high-stakes reviews, not routine code review.
+**4–6 AI reviewers independently evaluate your code, plan, or docs, debate each other's findings, then a judge resolves disagreements.** A [Claude Code](https://claude.ai/code) plugin that orchestrates structured multi-stance review. Each run costs roughly **$3–$20** in Opus tokens and takes **6–15 minutes** (estimates; the one full run that was measured [cost $162](#cost--performance), mostly because the main session started with a large context) — built for high-stakes reviews, not routine code review.
+
+- **The report says when the review ran in a weakened form.** No debate, skipped stages or budget mode each require a banner at the top (`[NO-DEBATE]`, `COMPRESSED RUN`, `[BUDGET-MODE]`). The model follows these as instructions; no program enforces them.
+- **One reviewer is a strong baseline.** Try that first. This project has not shown that the panel finds more; its own [build notes](HOW_WE_BUILT_THIS.md) call the single agent "surprisingly strong". A [benchmark](benchmarks/planted-faults/) is prepared and **not yet run**.
+- **Also in the plugin:** [plan-review-integrator](skills/plan-review-integrator/SKILL.md) applies findings to your plan, from this panel or from any structured review with severity ratings, and [skill-portfolio-existence-review](skills/skill-portfolio-existence-review/) asks whether each of your projects should exist.
 
 [![Agent Review Panel — watch your code journey through the multi-agent review pipeline](https://raw.githubusercontent.com/wan-huiyan/agent-review-panel/main/docs/quest-hero.gif?v=2)](https://wan-huiyan.github.io/agent-review-panel/quest/)
 
@@ -381,7 +385,7 @@ The panel produces three files per run; here's how to read them.
 | Term | Means |
 |---|---|
 | **plugin** | The marketplace package you install (`roundtable`) |
-| **skill** | A shipped behavior loaded by Claude Code; this plugin bundles two (`agent-review-panel`, `plan-review-integrator`) |
+| **skill** | A shipped behavior loaded by Claude Code; this plugin bundles three (`agent-review-panel`, `plan-review-integrator`, `skill-portfolio-existence-review`) |
 | **reviewer** | One persona in the panel (e.g. Clarity Editor, Devil's Advocate). 4–6 reviewers per run |
 | **agent / subagent** | The Claude Code launch mechanism used to spawn each reviewer in parallel — not a synonym for "reviewer" or "skill" |
 | **panel** | The full set of reviewers participating in a single run |
@@ -417,27 +421,28 @@ The panel produces three files per run; here's how to read them.
 
 ## Bundled skills
 
-The `roundtable` plugin ships **two skills** in one install:
+The `roundtable` plugin ships **three skills** in one install:
 
 | Skill | Source | What it does | When to use |
 |---|---|---|---|
 | `agent-review-panel` | [`skills/agent-review-panel/`](skills/agent-review-panel/) | Multi-agent adversarial review panel | When you need a structured review of code, plans, docs, or configs |
 | `plan-review-integrator` | [`skills/plan-review-integrator/`](skills/plan-review-integrator/) | Takes review panel output and integrates findings into a plan with traceability | After a panel review of a plan document |
+| `skill-portfolio-existence-review` | [`skills/skill-portfolio-existence-review/`](skills/skill-portfolio-existence-review/) | Keep / consolidate / kill / pivot verdict for each project in a set, with rivals checked on the web | When you have more projects than you can maintain |
 
-Both are activated by natural language or by `/roundtable:agent-review-panel` and `/roundtable:plan-review-integrator`.
+All are activated by natural language or by `/roundtable:<skill name>`, for example `/roundtable:agent-review-panel`.
 
 <details>
 <summary>Why is the plugin named <code>roundtable</code> and not <code>agent-review-panel</code>?</summary>
 
-`roundtable` is a collective noun for the bundle. It also reads more naturally in slash-command form. `plan-review-integrator` was previously published as a standalone repo at `wan-huiyan/plan-review-integrator` — that repo is archived in favor of this bundle.
+`roundtable` is a collective noun for the bundle. It also reads more naturally in slash-command form. `plan-review-integrator` was previously published as a standalone repo at `wan-huiyan/plan-review-integrator` — that repo is retired in favor of this bundle.
 </details>
 
 ## Tests
 
-The test suite (543 tests) uses Node's built-in test runner — zero dependencies, requires Node ≥18:
+The test suite (625 tests) uses Node's built-in test runner — zero dependencies, requires Node ≥18:
 
 ```bash
-npm test                    # run all 543 tests
+npm test                    # run all 625 tests
 npm run test:triggers       # trigger classification
 npm run test:manifest       # manifest consistency + phase/opus enforcement
 npm run test:eval-suite     # eval suite integrity
@@ -531,6 +536,7 @@ See [CHANGELOG.md](CHANGELOG.md) for detailed version history and [ROADMAP.md](R
 
 | Version | Highlights |
 |---|---|
+| **v3.11** | **A third skill and a benchmark to run** — [skill-portfolio-existence-review](skills/skill-portfolio-existence-review/) moves into the plugin, widened from skills to any set of projects, with at most 9 agents. A [planted-fault benchmark](benchmarks/planted-faults/) is prepared and not yet run |
 | **v3.10** | **Stand-ins for real people are never panelists** — no agent the panel launches may stand in for a specific colleague or client (a named person, a stand-in skill, or an evidence profile): it would see the Context Brief and debate, have its profile copied into reports inside the reviewed repo, and give a recommendation that reads as the person's approval. The panel seats the generic role and points to the stand-in's own pre-read instead; job titles like "our CFO" are still seated as roles |
 | **v3.9** | **Reviewer addressing contract** — persistent reviewers are addressed by the `agentId` from their spawn result (a nameless subagent has no other address), and a `SendMessage` returning `success: false` is a failed agent, not a delivered message. Plus: the fresh-spawn fallback now reads its own prior state files, and a reviewer that could not see the code writes a BLOCKED file instead of its phase file so the Phase 13.5 gate catches it rather than counting it as a clean vote. **v3.9.1:** the debate-in-Workflow recipe no longer teaches a silently degraded run — it declares itself a compressed run, stamps a `COMPRESSED RUN` banner, and requires five stages including budget mode's consolidated verifier and a terminal Report stage that IS Phase 15.1 |
 | **v3.8** | **Orchestrator Efficiency Discipline** — the quality-free part of the turn diet becomes the default for *every* mode: persistent reviewers via SendMessage, batched launches, ≤50-word agent returns, no inter-phase narration, ≤40-turn target (measured pre-discipline run: 157 turns = 69% of cost). No review, debate, or verification work removed |
