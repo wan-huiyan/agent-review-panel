@@ -2,7 +2,7 @@
 
 # Agent Review Panel
 
-**4–6 AI reviewers independently evaluate your code, plan, or docs, debate each other's findings, then a judge resolves disagreements.** A [Claude Code](https://claude.ai/code) plugin that orchestrates structured multi-stance review. Each run costs roughly **$3–$20** in Opus tokens and takes **6–15 minutes** (estimates; the one full run that was measured [cost $162](#cost--performance), mostly because the main session started with a large context) — built for high-stakes reviews, not routine code review.
+**4–6 AI reviewers independently evaluate your code, plan, or docs, debate each other's findings, then a judge resolves disagreements.** A [Claude Code](https://claude.ai/code) plugin that orchestrates structured multi-stance review. Each run costs roughly **$3–$20** in Opus tokens and takes **6–15 minutes** (estimates; the one full run that was measured [cost $162](#cost--performance): 69% of it was the main session, over 157 turns as its context grew from 270k to 630k tokens) — built for high-stakes reviews, not routine code review.
 
 - **The report says when the review ran in a weakened form.** No debate, skipped stages or budget mode each require a banner at the top (`[NO-DEBATE]`, `COMPRESSED RUN`, `[BUDGET-MODE]`). The model follows these as instructions; no program enforces them.
 - **One reviewer is a strong baseline.** Try that first. This project has not shown that the panel finds more; its own [build notes](HOW_WE_BUILT_THIS.md) call the single agent "surprisingly strong". A [benchmark](benchmarks/planted-faults/) is prepared and **not yet run**.

@@ -29,14 +29,18 @@ MODEL=opus bash /tmp/review-runs/commands.sh
 ```
 
 The panel runs cost money: the plugin's README estimates a few dollars each, and one measured full run
-that started with a large context cost $162. Try one `panel-debate` line first.
+cost $162, 69% of it in the main session. Try one `panel-debate` line first.
 
 **Keep the key away from the reviewers.** Never run an arm inside this repository. `prepare.mjs` copies
-only the file under review into each run folder, and copies only `.claude-plugin/` and `skills/` into the
-plugin. After the runs, this must list nothing; a run it lists is thrown away:
+only the file under review into each run folder, copies only `.claude-plugin/` and `skills/` into the
+plugin, and writes a `config/settings.json` that keeps Claude's file tools inside the run folder and
+denies reads of your own `~/.claude` and of this repository. After the runs, check that nothing reached
+either. Both commands must list nothing; a run they list is thrown away:
 
 ```bash
-grep -rlE 'answer-key|planted-faults' /tmp/review-runs/config /tmp/review-runs/raw /tmp/review-runs/w
+R=/tmp/review-runs
+grep -rlE 'answer-key|planted-faults' $R/config/projects $R/raw $R/w
+grep -rlF -e "$HOME/.claude/" -e "$(git rev-parse --show-toplevel)/" $R/config/projects $R/raw $R/w
 ```
 
 The commands were generated and checked with a stand-in for `claude`; they have not been run against the

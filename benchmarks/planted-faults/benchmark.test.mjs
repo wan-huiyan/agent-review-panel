@@ -159,6 +159,16 @@ describe("benchmark: prepare.mjs", () => {
     assert.equal(r.status, 0, r.stderr);
     assert.ok(!existsSync(join(parent, "not-a-repo")));
     assert.deepEqual(readdirSync(join(out, "plugin")).sort(), [".claude-plugin", "skills"]);
+    for (const entry of readdirSync(join(out, "plugin"), { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const path = join(entry.parentPath ?? entry.path, entry.name);
+      assert.doesNotMatch(readFileSync(path, "utf-8"), /planted|answer-key|benchmarks\//i, path);
+    }
+    // The arms must not read the owner's own Claude folder or this repository.
+    const { permissions } = JSON.parse(readFileSync(join(out, "config/settings.json"), "utf-8"));
+    assert.equal(permissions.blockReadsOutsideWorkingDirectories, true);
+    assert.ok(permissions.deny.includes("Read(~/.claude/**)"), permissions.deny.join(" "));
+    assert.ok(permissions.deny.includes(`Read(/${realpathSync(join(HERE, "../.."))}/**)`), permissions.deny.join(" "));
     assert.deepEqual(readdirSync(join(out, "w/a/code/1")), ["refunds.py"]);
     assert.deepEqual(readdirSync(join(out, "w/b/plan/1")).sort(), [".git", "move-plan.md"]);
     const status = spawnSync("git", ["-C", join(out, "w/b/plan/1"), "status", "--porcelain"], {

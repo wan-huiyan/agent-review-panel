@@ -19,6 +19,14 @@ Differences that cannot be removed:
 - Arms C and D may write report and state files into their folder. Arms A and B answer in the reply.
 - No arm gets web search, so the panel's web check will say it could not check.
 
+## How far the runs are cut off from your machine
+
+The config folder is empty, so your own instructions, skills and memory are not loaded. Its
+`settings.json` blocks file reads outside the run folder and denies `~/.claude` and this repository.
+Two gaps remain: the rules do not fully cover shell commands (the allowed `git diff` and `git show` can
+be pointed at other files), and settings an organisation manages for your machine still apply. The
+search of the transcripts after the runs is the check.
+
 ## Did arms C and D run as designed?
 
 In the run's folder:

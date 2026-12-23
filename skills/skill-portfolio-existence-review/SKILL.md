@@ -92,7 +92,8 @@ Fallbacks:
 - **The specialist analyst type is not installed** (`voltagent-research:competitive-analyst` comes from
   an optional third-party plugin): use the default agent. The script does this by itself.
 - **No Workflow tool:** run the same phases with the Agent tool, using the personas and schema in
-  `references/method.md`, and keep to the same 9-agent ceiling.
+  `references/method.md`, and keep to the same 9-agent ceiling. Do not hand the run to
+  `agent-review-panel`: its full protocol launches more agents than that.
 - **No web tool:** say at the top of the report that no claim about another tool was verified, and do
   not issue a KILL or CONSOLIDATE that rests on such a claim.
 
@@ -159,8 +160,8 @@ do not manufacture drama either — where daily use or verified differentiation 
 
 Write `existence_review_report.md` (and optionally an HTML dashboard). Use the template in
 `references/method.md`. **If anything did not run or could not be checked** (the script returns it in
-`weakened`), put that list at the very top of the report under **Weakened run**. Always include: the verdict table, the round-0 vote matrix, per-artifact
-reasoning + key action, the consolidation plan, preserved dissent, and a "what the fact-check changed"
+`weakened`), put that list at the very top of the report under **Weakened run**. Always include: the
+verdict table, the round-0 vote matrix, per-project reasoning + key action, the consolidation plan, preserved dissent, and a "what the fact-check changed"
 note. Preserve the full panel output to `state/` for the audit trail.
 
 ## Core disciplines (the non-negotiables)

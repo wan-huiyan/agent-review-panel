@@ -82,6 +82,10 @@ function main(argv) {
   const documents = JSON.parse(readFileSync(join(HERE, "key", "answer-key.json"), "utf-8")).documents;
   for (const part of [".claude-plugin", "skills"]) cpSync(join(REPO, part), join(out, "plugin", part), { recursive: true });
   for (const dir of ["config", "raw", "prompts"]) mkdirSync(join(out, dir), { recursive: true });
+  // File tools stay inside each run's folder. The deny rules name the two places that matter most.
+  const deny = ["Read(~/.claude/**)", `Read(/${REPO}/**)`];
+  if (process.env.CLAUDE_CONFIG_DIR) deny.push(`Read(/${resolve(process.env.CLAUDE_CONFIG_DIR)}/**)`);
+  writeFileSync(join(out, "config", "settings.json"), JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true, deny } }, null, 2) + "\n");
 
   const commands = [
     "#!/usr/bin/env bash",
@@ -104,7 +108,8 @@ function main(argv) {
         if (arm === "code-review") git(dir, "add", "--", file);
         const promptFile = join(out, "prompts", `${folder}-${doc}.txt`);
         writeFileSync(promptFile, readFileSync(join(HERE, "arms", prompt), "utf-8").trim().replaceAll("{FILE}", file) + "\n");
-        const plugin = arm.startsWith("panel") ? ` --plugin-dir ${quote(join(out, "plugin"))}` : "";
+        // --add-dir lets the panel read its own reference files despite the read block.
+        const plugin = arm.startsWith("panel") ? ` --add-dir ${quote(join(out, "plugin"))} --plugin-dir ${quote(join(out, "plugin"))}` : "";
         commands.push(
           `(cd ${quote(dir)} && CLAUDE_CONFIG_DIR=${quote(join(out, "config"))} claude -p "$(cat ${quote(promptFile)})"` +
             ` --model "$MODEL" --effort high --permission-mode acceptEdits --allowedTools ${quote(TOOLS[arm])} --disallowedTools ${quote(DENIED[arm] ?? "WebSearch,WebFetch")}${plugin}` +
