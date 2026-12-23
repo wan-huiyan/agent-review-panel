@@ -88,6 +88,7 @@ describe("existence-review workflow", () => {
       { dies: ["competitive-factcheck"] },
       { factcheck: { web_access: false, claims_checked: [], differentiation_verdict: "" } },
       { factcheck: { web_access: true, claims_checked: [], differentiation_verdict: "" } },
+      { factcheck: { web_access: true, claims_checked: [{ claim: "c", verdict: "INCONCLUSIVE", evidence: "" }], differentiation_verdict: "" } },
     ]) {
       const { out } = await run(GOOD, opts);
       assert.match(out.weakened.join(" "), /web check/i);

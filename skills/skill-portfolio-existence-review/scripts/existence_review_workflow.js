@@ -161,6 +161,7 @@ if (!cross) weakened.push('The cross-check did not run: disagreements and groupt
 if (!factcheck) weakened.push('The web check did not run: no claim about another tool has been verified.')
 else if (!factcheck.web_access) weakened.push('The web check had no web access: no claim about another tool has been verified.')
 else if (!factcheck.claims_checked.length) weakened.push('The web check checked no claims.')
+else if (factcheck.claims_checked.every((c) => c.verdict === 'INCONCLUSIVE')) weakened.push('The web check settled no claim: every one was inconclusive.')
 
 // ---- Phase: Judge ----
 phase('Judge')
