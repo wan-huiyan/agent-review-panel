@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 
 // Imported here so `npm test` runs it without a change to the script line in package.json.
 import "./existence-workflow.test.mjs";
+import "../benchmarks/planted-faults/benchmark.test.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");

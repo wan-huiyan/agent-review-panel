@@ -1,0 +1,15 @@
+{
+  "arm": "single | code-review | panel-no-debate | panel-debate",
+  "document": "plan | code | sql | deploy | policy",
+  "run": 1,
+  "status": "ran | failed",
+  "model": "the model id the run reported",
+  "claude_code_version": "",
+  "cost_usd": null,
+  "minutes": null,
+  "debate_ran": null,
+  "no_findings": false,
+  "findings": [
+    { "summary": "where, and what the reviewer said is wrong", "match": "plan-F1 | plan-N1 | other-valid | other-false" }
+  ]
+}

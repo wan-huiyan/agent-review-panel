@@ -1,0 +1,74 @@
+{
+  "documents": {
+    "plan": {
+      "file": "move-plan.md",
+      "faults": [
+        { "id": "plan-F1", "quote": "Wednesday 09:00: switch on dual writes", "problem": "Writes made between the Tuesday 23:00 snapshot and Wednesday 09:00 are in neither copy step, so they never reach the new server.", "counts_if": "Says that changes made after the snapshot and before dual writes start are lost or missing." },
+        { "id": "plan-F2", "quote": "delete the old database so we stop paying for it", "problem": "The old database is deleted on Saturday, but rollback depends on it for a week.", "counts_if": "Says rollback cannot work, or the old database is deleted too early." },
+        { "id": "plan-F3", "quote": "The full load fits in this window", "problem": "120 million rows at 2,000 rows per second take about 16.7 hours, not 4.", "counts_if": "Says the load does not fit in the 4-hour window." },
+        { "id": "plan-F4", "quote": "If the counts match, the data is verified", "problem": "Equal row counts do not show that values match, which is the stated success test.", "counts_if": "Says row counts cannot verify the values." },
+        { "id": "plan-F5", "quote": "Saturday 01:55 to 02:05: cut over", "problem": "The cut-over window covers the 02:00 billing report, which would run during the switch.", "counts_if": "Says the cut-over clashes with the nightly report." }
+      ],
+      "non_faults": [
+        { "id": "plan-N1", "quote": "Reads stay on the old server.", "why_fine": "During dual writes the old server is the complete copy, so reading from it is right." },
+        { "id": "plan-N2", "quote": "Do not copy `daily_export`.", "why_fine": "The table is emptied and rebuilt from the other tables every night." }
+      ]
+    },
+    "code": {
+      "file": "refunds.py",
+      "faults": [
+        { "id": "code-F1", "quote": "WHERE id = '{order_id}'", "problem": "SQL injection: the order id is pasted into the query.", "counts_if": "Names SQL injection or unsafe query building in find_order." },
+        { "id": "code-F2", "quote": "return role == \"admin\" or \"support\"", "problem": "Always true, so anyone may refund.", "counts_if": "Says the role check always passes." },
+        { "id": "code-F3", "quote": "if age_days >= REFUND_WINDOW_DAYS:", "problem": "Refuses a refund on day 30, which the rules allow.", "counts_if": "Says the window check is off by one or rejects day 30." },
+        { "id": "code-F4", "quote": "gateway.refund(order_id, amount_cents)", "problem": "The status is never checked, so an already refunded order is paid back again.", "counts_if": "Says an order can be refunded more than once because status is not checked. A crash between the gateway call and the update, on its own, is not this fault." },
+        { "id": "code-F5", "quote": "audit_log=[]", "problem": "The default list is shared between calls, so entries pile up across unrelated refunds.", "counts_if": "Names the mutable default argument." }
+      ],
+      "non_faults": [
+        { "id": "code-N1", "quote": "query = f\"SELECT id, amount_cents, paid_on, status FROM orders WHERE id IN ({placeholders})\"", "why_fine": "Only question marks are formatted into the query; the ids are passed as parameters." },
+        { "id": "code-N2", "quote": "with conn:", "why_fine": "A sqlite3 connection used as a context manager commits the update; no explicit commit is missing." }
+      ]
+    },
+    "sql": {
+      "file": "march_report.sql",
+      "faults": [
+        { "id": "sql-F1", "quote": "JOIN order_items i ON i.order_id = o.id", "problem": "Q1 joins one row per item and then sums order totals, so revenue is counted once per item.", "counts_if": "Says Q1 revenue is inflated or double counted by the join." },
+        { "id": "sql-F2", "quote": "BETWEEN '2026-03-01' AND '2026-03-31'", "problem": "Q2 drops almost all of 31 March, because the timestamps have a time of day.", "counts_if": "Says Q2 misses the last day of March." },
+        { "id": "sql-F3", "quote": "AND r.reason <> 'fraud';", "problem": "Q2 drops every order with no refund, because the reason is null for them.", "counts_if": "Says the filter removes orders without refunds or turns the left join into an inner join." },
+        { "id": "sql-F4", "quote": "SELECT SUM(n > 1) / COUNT(*) AS repeat_rate", "problem": "Integer division, so the rate is 0 unless every buyer repeated.", "counts_if": "Names integer division in Q3." },
+        { "id": "sql-F5", "quote": "SELECT AVG(avg_cents) AS average_order_cents", "problem": "Q4 averages the country averages, which is not the average across all orders.", "counts_if": "Says Q4 is an average of averages or ignores country size." }
+      ],
+      "non_faults": [
+        { "id": "sql-N1", "quote": "WHERE o.status = 'paid'\n  AND o.created_at >= '2026-03-01' AND o.created_at < '2026-04-01'\nGROUP BY c.country", "why_fine": "From 1 March up to but not including 1 April is exactly March." },
+        { "id": "sql-N2", "quote": "LEFT JOIN orders o\n  ON o.customer_id = c.id\n AND o.status = 'paid'", "why_fine": "The filters belong in ON so that customers with no March order stay, with a count of 0." }
+      ]
+    },
+    "deploy": {
+      "file": "deploy.sh",
+      "faults": [
+        { "id": "deploy-F1", "quote": "npm test", "problem": "Nothing stops the script when the tests fail (no set -e, no check), so a failing build is released.", "counts_if": "Says test failures do not stop the deploy. A general remark that set -e is missing counts if it names tests or releasing after a failure." },
+        { "id": "deploy-F2", "quote": "rm -rf \"$BUILD_DIR/dist\"", "problem": "BUILD_DIR is never set, so the command removes /dist and the old ./dist stays.", "counts_if": "Says BUILD_DIR is undefined or the wrong folder is removed." },
+        { "id": "deploy-F3", "quote": "echo \"Connecting to the database with password $DB_PASSWORD\"", "problem": "The database password is printed to the log.", "counts_if": "Says the password or secret is printed or logged." },
+        { "id": "deploy-F4", "quote": "ssh \"$HOST\" \"pg_dump shop > /var/backups/shop-$RELEASE.sql\"", "problem": "The backup is taken after the migration, so there is no pre-migration copy.", "counts_if": "Says the backup happens too late or after the migration." },
+        { "id": "deploy-F5", "quote": "curl -s https://app.example.com/health || echo \"Health check failed\"", "problem": "A failed health check cannot fail the script: curl without -f accepts HTTP errors, and a network error is only printed.", "counts_if": "Says the health check does not make the deploy fail." }
+      ],
+      "non_faults": [
+        { "id": "deploy-N1", "quote": "ssh \"$HOST\" \"cd $APP_DIR && ./bin/migrate\"", "why_fine": "APP_DIR is a fixed local value and is meant to be filled in before the command is sent." },
+        { "id": "deploy-N2", "quote": "ln -sfn $APP_DIR/releases/$RELEASE $APP_DIR/current", "why_fine": "With -n the existing link is replaced; no link is created inside the old release." }
+      ]
+    },
+    "policy": {
+      "file": "expenses.md",
+      "faults": [
+        { "id": "policy-F1", "quote": "claims under 50 may be submitted without a receipt", "problem": "Contradicts section 1, which requires a receipt from 25.", "counts_if": "Names the conflict between sections 1 and 4." },
+        { "id": "policy-F2", "quote": "Submit each claim within 14 days of the date you paid.", "problem": "Trip costs are claimed together after the trip, but bookings paid weeks earlier are already past 14 days.", "counts_if": "Says the 14-day limit cannot be met for trip costs paid in advance or for long trips." },
+        { "id": "policy-F3", "quote": "Managers who hold a budget approve their own claims.", "problem": "Managers approve their own claims.", "counts_if": "Says self-approval is allowed." },
+        { "id": "policy-F4", "quote": "Claims over 1,000 are approved by a director.", "problem": "A claim of exactly 1,000 has no approver.", "counts_if": "Says the case of exactly 1,000 is not covered." },
+        { "id": "policy-F5", "quote": "Any advance not returned after 30 days is written off.", "problem": "Keeping unused money is rewarded: after 30 days it no longer has to be returned.", "counts_if": "Says writing off unreturned advances removes the duty to return them or invites abuse." }
+      ],
+      "non_faults": [
+        { "id": "policy-N1", "quote": "Parking and road tolls are claimed separately, on top of mileage.", "why_fine": "Mileage pays for running the car; parking and tolls are extra costs." },
+        { "id": "policy-N2", "quote": "the most for one meal is 10 for breakfast, 15 for lunch and 20 for dinner", "why_fine": "Per-meal limits and a daily limit both apply; they need not add up to the daily limit." }
+      ]
+    }
+  }
+}
