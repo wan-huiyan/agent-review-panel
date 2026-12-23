@@ -36,14 +36,14 @@ Same effect. Shell form (`claude plugin …`) from the terminal; REPL form (`/pl
 
 **Verify it loaded.** In a fresh Claude Code session, type `/roundtable:agent-review-panel` with no arguments. The skill should introduce itself and ask what to review. If you get `unknown command`, see [Troubleshooting](TROUBLESHOOTING.md#after-install-roundtableagent-review-panel-is-not-recognized). Migrating from an older install handle? See [MIGRATION.md](MIGRATION.md).
 
-**⚡ Recommended — add VoltAgent specialists.** Reviews get noticeably sharper when [VoltAgent specialist agents](https://github.com/VoltAgent/awesome-claude-code-subagents) are installed: the panel auto-upgrades each reviewer to a real domain specialist (e.g. Security Auditor → `voltagent-qa-sec:security-auditor`) instead of a generic persona. Not installed? It falls back gracefully — nothing breaks.
+**⚡ Optional — add VoltAgent specialists.** When [VoltAgent specialist agents](https://github.com/VoltAgent/awesome-claude-code-subagents) are installed, the panel gives each role to a matching domain specialist (e.g. Security Auditor → `voltagent-qa-sec:security-auditor`) instead of a generic persona. Not installed? It falls back gracefully — nothing breaks.
 
 ```bash
 claude plugin marketplace add VoltAgent/awesome-claude-code-subagents
 claude plugin install voltagent-qa-sec@voltagent-subagents   # backs the core code-review personas
 ```
 
-Add `voltagent-lang`, `voltagent-data-ai`, `voltagent-infra`, … as you need them (10 families, 130+ agents; the `/plugin …` REPL form works too — takes effect next session). Why it's worth it → [Sharper reviews with VoltAgent](#sharper-reviews-with-voltagent-specialists). *(VoltAgent installs through Claude Code's plugin system.)*
+Add `voltagent-lang`, `voltagent-data-ai`, `voltagent-infra`, … as you need them (10 families, 130+ agents; the `/plugin …` REPL form works too — takes effect next session). What it changes → [Reviews with VoltAgent](#reviews-with-voltagent-specialists). *(VoltAgent installs through Claude Code's plugin system.)*
 
 **Use:**
 
@@ -133,7 +133,9 @@ You're reading the rewrite that lands those findings. The full artifacts live at
 - [`docs/reviews/2026-05-14-readme/review_panel_report.html`](docs/reviews/2026-05-14-readme/review_panel_report.html) — the interactive HTML dashboard
 - [`docs/reviews/2026-05-14-readme/review_panel_process.md`](docs/reviews/2026-05-14-readme/review_panel_process.md) — verbatim process log with all four reviewers' raw output
 
-## Sharper reviews with VoltAgent specialists
+## Reviews with VoltAgent specialists
+
+Nobody has measured whether specialists find more than the default reviewers. What changes is this:
 
 By default every reviewer is a *generic* Claude agent wearing a persona prompt ("act as a Security Auditor"). That works — but if you install [VoltAgent's specialist agents](https://github.com/VoltAgent/awesome-claude-code-subagents), the panel **upgrades each persona to a matching domain specialist** whose expertise is built into its own system prompt: a real Security Auditor, Database Optimizer, or SRE instead of a generalist asked to role-play one.
 
@@ -163,7 +165,7 @@ This plugin needs the Claude Code `Agent` tool for parallel subagent spawning, l
 - **Claude Code v1.0+** on a supported surface, or the Claude Agent SDK
 - A Claude **Pro / Max** subscription or API access (Opus is the reviewer model)
 - **Node ≥18** (only needed if running `npm test` or developing locally)
-- **Recommended:** [VoltAgent specialist agents](https://github.com/VoltAgent/awesome-claude-code-subagents) — the panel auto-upgrades reviewers to domain specialists ([why it helps](#sharper-reviews-with-voltagent-specialists))
+- **Optional:** [VoltAgent specialist agents](https://github.com/VoltAgent/awesome-claude-code-subagents) — the panel auto-upgrades reviewers to domain specialists ([what it changes](#reviews-with-voltagent-specialists))
 
 Don't have Claude Code yet? Install it from [claude.ai/code](https://claude.ai/code), then come back to [Quick Start](#quick-start).
 
@@ -283,7 +285,7 @@ Debate lives in the skill's Agent-tool orchestration. Running a review as a **Wo
 
 **Advanced**
 
-- **VoltAgent integration** — auto-upgrades personas to 130+ domain specialists across 10 families when installed; content signals route each domain (SQL, Terraform, React, …) to its matching expert. See [Sharper reviews with VoltAgent](#sharper-reviews-with-voltagent-specialists)
+- **VoltAgent integration** — auto-upgrades personas to 130+ domain specialists across 10 families when installed; content signals route each domain (SQL, Terraform, React, …) to its matching expert. See [Reviews with VoltAgent](#reviews-with-voltagent-specialists)
 - **Multi-Run Union Protocol** — invoke `--runs N` or "run 3 times and merge" to execute the panel N times with rotated persona compositions. Phase 16 merges findings by location + bug class, scores stability as `[K/N RUNS]`, resolves judge divergence. Mitigates the ~30% single-run blind spot observed in early consistency analyses
 - **Codebase state check** — detects worktree/branch divergence to prevent false "missing code" findings
 - **Tiered knowledge mining** (L0 index / L1 summary / L2 full) — scans index lines first, only reads full content for relevant items
