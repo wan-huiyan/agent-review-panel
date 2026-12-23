@@ -124,7 +124,7 @@ protocol).
 
 ## v2.16.3 (2026-04-09) — External Domain Claim Web Verification in Phase 11
 
-Motivated by a real gap in the PUMA GA4 audit: all 4 reviewers unanimously
+Motivated by a real gap in a client GA4 audit: all 4 reviewers unanimously
 flagged "Data Retention set to 50 months confirms GA4 360" as P0, but none
 verified whether 50 months is even a valid GA4 setting. The existing Phase 13
 Deep-tier web search only triggers for **unresolved disputes** — consensus P0
@@ -152,7 +152,7 @@ includes source URLs and key quotes.
 
 ### Expected Impact
 
-In the PUMA audit, this would have automatically verified: (1) "50 months =
+In that audit, this would have automatically verified: (1) "50 months =
 GA4 360" via Google's Admin API docs, (2) "GDPR applies to Mexico" would have
 been `[WEB-CONTRADICTED]` and auto-demoted. Both were manually caught later —
 this step makes it systematic.
