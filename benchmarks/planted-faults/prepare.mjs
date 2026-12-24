@@ -114,7 +114,7 @@ function main(argv) {
       `dir=${quote(councilSkill)}`,
       'git init -q "$dir"',
       `git -C "$dir" fetch -q --depth 1 ${quote(COUNCIL.url)} ${COUNCIL.commit}`,
-      `git -C "$dir" checkout -q --detach ${COUNCIL.commit}`,
+      `git -C "$dir" checkout -q -f --detach ${COUNCIL.commit}`,
       'test -f "$dir/SKILL.md"',
       `echo "llm-council fetched at ${COUNCIL.commit}"`,
     ].join("\n") + "\n",

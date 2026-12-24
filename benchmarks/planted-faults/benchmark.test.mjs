@@ -205,6 +205,8 @@ describe("benchmark: prepare.mjs", () => {
     const fetch = readFileSync(join(out, "fetch-council.sh"), "utf-8");
     assert.match(fetch, /fetch -q --depth 1 'https:\/\/github\.com\/tenfoldmarc\/llm-council-skill\.git' [0-9a-f]{40}\n/);
     const pinned = fetch.match(/[0-9a-f]{40}/)[0];
+    // Running it again puts back a skill file that was edited; commands.sh tells the reader to do just that.
+    assert.match(fetch, /checkout -q -f --detach/);
     assert.ok(!existsSync(join(HERE, "../../skills/llm-council")));
 
     // Stand in for the fetched skill: a file, and a git that reports the given commit.
