@@ -1,7 +1,7 @@
 {
   "name": "roundtable",
-  "version": "3.11.0",
-  "description": "Multi-agent adversarial review panel — 4-6 AI reviewers debate your code/plans, then a judge delivers a structured verdict with epistemic labels. Bundles plan-review-integrator for applying review findings back into implementation plans, and skill-portfolio-existence-review for deciding whether each of a set of projects should exist.",
+  "version": "3.12.0",
+  "description": "Multi-agent adversarial review panel — 4-6 AI reviewers debate your code/plans, then a judge delivers a structured verdict with epistemic labels. Bundles plan-review-integrator for applying review findings back into implementation plans, and skill-portfolio-existence-review for deciding whether each of a set of projects should exist and which repo a skill should live in.",
   "author": {
     "name": "wan-huiyan",
     "url": "https://github.com/wan-huiyan"

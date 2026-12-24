@@ -1,12 +1,12 @@
 [![Version](https://img.shields.io/github/package-json/v/wan-huiyan/agent-review-panel)](https://github.com/wan-huiyan/agent-review-panel/releases) [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-orange)](https://claude.com/claude-code) [![license](https://img.shields.io/github/license/wan-huiyan/agent-review-panel)](LICENSE) [![Tests](https://github.com/wan-huiyan/agent-review-panel/actions/workflows/test.yml/badge.svg)](https://github.com/wan-huiyan/agent-review-panel/actions/workflows/test.yml)
 
-# Agent Review Panel
+# Agent Review Panel: multi-agent code and plan review for Claude Code
 
 **4–6 AI reviewers independently evaluate your code, plan, or docs, debate each other's findings, then a judge resolves disagreements.** A [Claude Code](https://claude.ai/code) plugin that orchestrates structured multi-stance review. Each run costs roughly **$3–$20** in Opus tokens and takes **6–15 minutes** (estimates; the one full run that was measured [cost $162](#cost--performance): 69% of it was the main session, over 157 turns as its context grew from 270k to 630k tokens) — built for high-stakes reviews, not routine code review.
 
 - **The report says when the review ran in a weakened form.** No debate, skipped stages or budget mode each require a banner at the top (`[NO-DEBATE]`, `COMPRESSED RUN`, `[BUDGET-MODE]`). The model follows these as instructions; no program enforces them.
 - **One reviewer is a strong baseline.** Try that first. This project has not shown that the panel finds more; its own [build notes](HOW_WE_BUILT_THIS.md) call the single agent "surprisingly strong". A [benchmark](benchmarks/planted-faults/) is prepared and **not yet run**.
-- **Also in the plugin:** [plan-review-integrator](skills/plan-review-integrator/SKILL.md) applies findings to your plan, from this panel or from any structured review with severity ratings, and [skill-portfolio-existence-review](skills/skill-portfolio-existence-review/) asks whether each of your projects should exist.
+- **Also in the plugin:** [plan-review-integrator](skills/plan-review-integrator/SKILL.md) applies findings to your plan, from this panel or from any structured review with severity ratings, and [skill-portfolio-existence-review](skills/skill-portfolio-existence-review/) asks whether each of your projects should exist, or which repo a skill should live in.
 
 [![Agent Review Panel — watch your code journey through the multi-agent review pipeline](https://raw.githubusercontent.com/wan-huiyan/agent-review-panel/main/docs/quest-hero.gif?v=2)](https://wan-huiyan.github.io/agent-review-panel/quest/)
 
@@ -200,9 +200,10 @@ mkdir -p .cursor/rules
 # Add frontmatter: alwaysApply: true
 ```
 
-Manual global install:
+Manual global install (the folder that holds `SKILL.md` must sit directly under `~/.cursor/skills`):
 ```bash
-git clone https://github.com/wan-huiyan/agent-review-panel.git ~/.cursor/skills/agent-review-panel
+git clone --depth 1 https://github.com/wan-huiyan/agent-review-panel.git /tmp/agent-review-panel
+mkdir -p ~/.cursor/skills && cp -R /tmp/agent-review-panel/skills/agent-review-panel ~/.cursor/skills/agent-review-panel
 ```
 
 The core pattern is straightforward — one subagent per reviewer in Phase 3, collect results, debate in Phase 5, verification and judge after. PRs welcome.
@@ -429,7 +430,7 @@ The `roundtable` plugin ships **three skills** in one install:
 |---|---|---|---|
 | `agent-review-panel` | [`skills/agent-review-panel/`](skills/agent-review-panel/) | Multi-agent adversarial review panel | When you need a structured review of code, plans, docs, or configs |
 | `plan-review-integrator` | [`skills/plan-review-integrator/`](skills/plan-review-integrator/) | Takes review panel output and integrates findings into a plan with traceability | After a panel review of a plan document |
-| `skill-portfolio-existence-review` | [`skills/skill-portfolio-existence-review/`](skills/skill-portfolio-existence-review/) | Keep / consolidate / kill / pivot verdict for each project in a set, with rivals checked on the web | When you have more projects than you can maintain |
+| `skill-portfolio-existence-review` | [`skills/skill-portfolio-existence-review/`](skills/skill-portfolio-existence-review/) | Keep / consolidate / kill / pivot verdict for each project in a set, with rivals checked on the web; or which repo each skill should live in | When you have more projects than you can maintain |
 
 All are activated by natural language or by `/roundtable:<skill name>`, for example `/roundtable:agent-review-panel`.
 
@@ -441,10 +442,10 @@ All are activated by natural language or by `/roundtable:<skill name>`, for exam
 
 ## Tests
 
-The test suite (625 tests) uses Node's built-in test runner — zero dependencies, requires Node ≥18:
+The test suite (633 tests) uses Node's built-in test runner — zero dependencies, requires Node ≥18:
 
 ```bash
-npm test                    # run all 625 tests
+npm test                    # run all 633 tests
 npm run test:triggers       # trigger classification
 npm run test:manifest       # manifest consistency + phase/opus enforcement
 npm run test:eval-suite     # eval suite integrity
@@ -538,6 +539,7 @@ See [CHANGELOG.md](CHANGELOG.md) for detailed version history and [ROADMAP.md](R
 
 | Version | Highlights |
 |---|---|
+| **v3.12** | **Where should a skill live** — the existence review also places skills in repos (ADD / UPDATE / CROSS-LINK per repo), and the benchmark gets a fifth arm, someone else's council skill. Not yet run |
 | **v3.11** | **A third skill and a benchmark to run** — [skill-portfolio-existence-review](skills/skill-portfolio-existence-review/) moves into the plugin, widened from skills to any set of projects, with at most 9 agents. A [planted-fault benchmark](benchmarks/planted-faults/) is prepared and not yet run |
 | **v3.10** | **Stand-ins for real people are never panelists** — no agent the panel launches may stand in for a specific colleague or client (a named person, a stand-in skill, or an evidence profile): it would see the Context Brief and debate, have its profile copied into reports inside the reviewed repo, and give a recommendation that reads as the person's approval. The panel seats the generic role and points to the stand-in's own pre-read instead; job titles like "our CFO" are still seated as roles |
 | **v3.9** | **Reviewer addressing contract** — persistent reviewers are addressed by the `agentId` from their spawn result (a nameless subagent has no other address), and a `SendMessage` returning `success: false` is a failed agent, not a delivered message. Plus: the fresh-spawn fallback now reads its own prior state files, and a reviewer that could not see the code writes a BLOCKED file instead of its phase file so the Phase 13.5 gate catches it rather than counting it as a clean vote. **v3.9.1:** the debate-in-Workflow recipe no longer teaches a silently degraded run — it declares itself a compressed run, stamps a `COMPRESSED RUN` banner, and requires five stages including budget mode's consolidated verifier and a terminal Report stage that IS Phase 15.1 |

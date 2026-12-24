@@ -6,6 +6,9 @@ side projects or product features. It checks rival tools on the web and makes yo
 
 For someone, or a small team, with more projects than they can maintain.
 
+It can also answer a smaller question, **which repo should each skill live in?**, with lists of what to add,
+update or only link to in each repo ([steps](references/placement.md)).
+
 It ships inside the `roundtable` plugin. Ask "which of these repos earn their keep", or type
 `/roundtable:skill-portfolio-existence-review`.
 

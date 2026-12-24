@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.0 (2026-12-24) — Skill placement joins the existence review
+
+No change to this panel's protocol. `skill-portfolio-existence-review` also answers which repo a skill should live in. See root `CHANGELOG.md`.
+
 ## v3.11.0 (2026-12-23) — Existence review joins the plugin
 
 No panel change. The plugin gains `skill-portfolio-existence-review` (at most 9 agents, falls back without the specialist agent type), and `plan-review-integrator` 2.0.2 drops an install line for an unlisted plugin. See root `CHANGELOG.md`.
