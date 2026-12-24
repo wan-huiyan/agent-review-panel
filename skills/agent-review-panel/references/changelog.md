@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.12.1 (2026-12-24) — Verdict examples anyone can check
+
+The existence review README shows four verdicts that changed after opening a public source. No change to the panel.
+
 ## v3.12.0 (2026-12-24) — Skill placement joins the existence review
 
 No change to this panel's protocol. `skill-portfolio-existence-review` also answers which repo a skill should live in. See root `CHANGELOG.md`.

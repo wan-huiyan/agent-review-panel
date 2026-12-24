@@ -2,6 +2,12 @@
 
 All notable changes to Agent Review Panel.
 
+## [3.12.1] — 2026-12-24 — Verdict examples anyone can check
+
+- **`skill-portfolio-existence-review` 1.3.1:** its README shows four verdicts that changed once someone opened
+  a public source, each with a link to check. The skill's steps are unchanged.
+- The shared description checker is updated to context-police 2.6.1.
+
 ## [3.12.0] — 2026-12-24 — Skill placement moves in; a fifth benchmark arm
 
 - **`skill-portfolio-existence-review` 1.3.0** also answers which repo a skill should live in: ADD, UPDATE
