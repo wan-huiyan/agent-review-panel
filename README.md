@@ -1,6 +1,6 @@
 [![Version](https://img.shields.io/github/package-json/v/wan-huiyan/agent-review-panel)](https://github.com/wan-huiyan/agent-review-panel/releases) [![Claude Code](https://img.shields.io/badge/Claude_Code-plugin-orange)](https://claude.com/claude-code) [![license](https://img.shields.io/github/license/wan-huiyan/agent-review-panel)](LICENSE) [![Tests](https://github.com/wan-huiyan/agent-review-panel/actions/workflows/test.yml/badge.svg)](https://github.com/wan-huiyan/agent-review-panel/actions/workflows/test.yml)
 
-# Agent Review Panel
+# Agent Review Panel: multi-agent code and plan review for Claude Code
 
 **4–6 AI reviewers independently evaluate your code, plan, or docs, debate each other's findings, then a judge resolves disagreements.** A [Claude Code](https://claude.ai/code) plugin that orchestrates structured multi-stance review. Each run costs roughly **$3–$20** in Opus tokens and takes **6–15 minutes** (estimates; the one full run that was measured [cost $162](#cost--performance): 69% of it was the main session, over 157 turns as its context grew from 270k to 630k tokens) — built for high-stakes reviews, not routine code review.
 
@@ -200,9 +200,10 @@ mkdir -p .cursor/rules
 # Add frontmatter: alwaysApply: true
 ```
 
-Manual global install:
+Manual global install (the folder that holds `SKILL.md` must sit directly under `~/.cursor/skills`):
 ```bash
-git clone https://github.com/wan-huiyan/agent-review-panel.git ~/.cursor/skills/agent-review-panel
+git clone --depth 1 https://github.com/wan-huiyan/agent-review-panel.git /tmp/agent-review-panel
+mkdir -p ~/.cursor/skills && cp -R /tmp/agent-review-panel/skills/agent-review-panel ~/.cursor/skills/agent-review-panel
 ```
 
 The core pattern is straightforward — one subagent per reviewer in Phase 3, collect results, debate in Phase 5, verification and judge after. PRs welcome.
