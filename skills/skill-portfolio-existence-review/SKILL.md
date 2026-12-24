@@ -18,7 +18,7 @@ description: >
   skill's quality (schliff); syncing installed skills (skill-sync); building a skill
   (skill-creator); reviewing what a plan, diff or document says (agent-review-panel).
 author: wan-huiyan
-version: 1.3.0
+version: 1.3.1
 date: 2026-12-24
 last_verified: 2026-06-01
 ---
@@ -236,4 +236,4 @@ explicit (`git` / `gh` / manual / a named tool).
 
 ## Example
 
-[README.md](README.md) shows five verdicts that changed once someone checked a public source.
+[README.md](README.md) shows four verdicts that changed once someone checked a public source.
