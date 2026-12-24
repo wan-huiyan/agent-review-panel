@@ -9,7 +9,7 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -98,5 +98,34 @@ describe("existence-review workflow", () => {
   it("fails instead of judging when no reviewer returned anything", async () => {
     const dies = ["product-strategist", "portfolio-architect", "sustainability-risk", "devils-advocate", "competitive-analyst"].map((s) => `review:${s}`);
     await assert.rejects(run(GOOD, { dies }), /no reviewer/i);
+  });
+});
+
+describe("existence review: placement", () => {
+  const dir = resolve(ROOT, "skills/skill-portfolio-existence-review");
+  const skill = readFileSync(resolve(dir, "SKILL.md"), "utf-8");
+  const description = skill.split("\n---")[0].replace(/\n\s+/g, " ");
+
+  it("names the placement questions in its description", () => {
+    for (const phrase of [
+      "which of my skills should go in repo X",
+      "scan my skills and tell me what to add or update in these repos",
+      "where should this new skill live",
+      "find skills in the wrong bundle or duplicated across repos",
+      "which repos have stale copies of skills I've improved locally",
+    ]) {
+      assert.ok(description.includes(phrase), phrase);
+    }
+    assert.doesNotMatch(description, /choosing which repo/);
+  });
+
+  it("keeps the steps in a reference file that is read only for placement", () => {
+    assert.match(skill, /\[`references\/placement\.md`\]\(references\/placement\.md\) only when placement is asked/);
+    const steps = readFileSync(resolve(dir, "references/placement.md"), "utf-8");
+    for (const heading of ["Stage 1", "Stage 2", "Stage 3", "Stage 4", "ADD:", "UPDATE:", "CROSS-LINK:"]) {
+      assert.ok(steps.includes(heading), heading);
+    }
+    assert.match(steps, /at most 8 scan/);
+    assert.ok(existsSync(resolve(dir, "references/placement-scan-brief.md")));
   });
 });

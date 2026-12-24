@@ -1,11 +1,11 @@
 {
   "skill_name": "skill-portfolio-existence-review",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Trigger-coverage eval suite for the SKILL.md frontmatter description. Every prompt is sourced, so a reviewer can check the provenance of each row rather than taking the sample on faith.",
   "sources": {
     "readme": "Example prompts from the README of the standalone repo this skill came from, verbatim.",
     "widened": "Projects that are not skills: libraries, apps, product features.",
-    "quoted": "The 11 quoted trigger phrases in the SKILL.md description, verbatim, each turned into the utterance a user would actually type.",
+    "quoted": "The 16 quoted trigger phrases in the SKILL.md description, verbatim, each turned into the utterance a user would actually type.",
     "paraphrase": "Hand-written paraphrases of the same intents in vocabulary the description does NOT contain. These are the rows that can genuinely regress when text is cut.",
     "routing": "Negatives taken one-for-one from the description's own NOT-for list. These name a sibling skill; the skill must not fire on them.",
     "offtopic": "Negatives with no portfolio-strategy content at all. Separation against THIS subset is the number that means what it says -- see the note in scripts/score_trigger_coverage.py."
@@ -27,6 +27,12 @@
     { "prompt": "are any of my skills pointless", "should_trigger": true, "source": "quoted" },
     { "prompt": "is this a skin on a solved problem?", "should_trigger": true, "source": "quoted" },
     { "prompt": "run an existence review over my published skills and plugin bundles", "should_trigger": true, "source": "quoted" },
+    { "prompt": "which of my skills should go in repo X?", "should_trigger": true, "source": "quoted" },
+    { "prompt": "scan my skills and tell me what to add or update in these repos", "should_trigger": true, "source": "quoted" },
+    { "prompt": "where should this new skill live?", "should_trigger": true, "source": "quoted" },
+    { "prompt": "find skills in the wrong bundle or duplicated across repos", "should_trigger": true, "source": "quoted" },
+    { "prompt": "which repos have stale copies of skills I've improved locally?", "should_trigger": true, "source": "quoted" },
+    { "prompt": "which repo should this skill actually live in?", "should_trigger": true, "source": "paraphrase" },
 
     { "prompt": "do all of these repos actually deserve to exist, or should some be merged together?", "should_trigger": true, "source": "paraphrase" },
     { "prompt": "should I retire this plugin bundle or keep paying to maintain it?", "should_trigger": true, "source": "paraphrase" },
@@ -40,8 +46,7 @@
     { "prompt": "these two repos of mine overlap a lot -- should one absorb the other?", "should_trigger": true, "source": "paraphrase" },
 
     { "prompt": "polish the README and badges on my skill and fix the factual errors in it", "should_trigger": false, "source": "routing", "routes_to": "none" },
-    { "prompt": "which repo should this skill actually live in?", "should_trigger": false, "source": "routing", "routes_to": "none" },
-    { "prompt": "which of my installed skills are dormant and never get used?", "should_trigger": false, "source": "routing", "routes_to": "ecosystem-audit" },
+    { "prompt": "which of my installed skills are dormant and never get used?", "should_trigger": false, "source": "routing", "routes_to": "skill-doctor" },
     { "prompt": "score the structural quality of this one SKILL.md file", "should_trigger": false, "source": "routing", "routes_to": "schliff" },
     { "prompt": "sync my installed skills with their upstream repos", "should_trigger": false, "source": "routing", "routes_to": "skill-sync" },
     { "prompt": "build and publish a brand new skill for me", "should_trigger": false, "source": "routing", "routes_to": "skill-creator" },

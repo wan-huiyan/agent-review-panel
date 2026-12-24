@@ -1,25 +1,25 @@
 ---
 name: skill-portfolio-existence-review
 description: >
-  Decide whether each project in a set should exist at all: published skills, plugins,
-  libraries, CLIs, dashboards, side projects or product features. Gives a per-project
-  KEEP / CONSOLIDATE / KILL / PIVOT verdict from an adversarial panel, with WEB-VERIFIED
-  differentiation against competitor tools ("is this a skin on a solved problem?") and
-  redundancy / maintenance-cost / coherence analysis. USE WHENEVER the user asks "do my
-  published skills/repos make sense to exist", "should I keep / kill / merge this skill",
-  "is my tool redundant with X", "is it just a reskin of an existing tool", "audit my skill
-  portfolio strategically", "which of these repos earn their keep", "should I keep building
-  this", "is there real differentiation here", "are any of my skills pointless", or wants a
-  kill/consolidate decision across several projects, even if they never say "existence".
-  Also when deciding whether to START or KEEP BUILDING something, or when their projects
-  seem to overlap each other or the wider ecosystem. NOT for: polishing READMEs/versions or
-  fixing factual errors; choosing which repo a skill belongs in; finding unused skills
-  (ecosystem-audit); scoring one skill's quality (schliff); syncing installed skills
-  (skill-sync); building a new skill (skill-creator); reviewing what a plan, diff or
-  document says (agent-review-panel).
+  Decide whether each project in a set should exist at all (skills, plugins, libraries, CLIs,
+  dashboards, product features): KEEP / CONSOLIDATE / KILL / PIVOT verdicts from an adversarial
+  panel, rivals WEB-VERIFIED ("is this a skin on a solved problem?"). Also places skills in
+  repos. USE WHENEVER the user asks "do my published skills/repos make sense to exist", "should
+  I keep / kill / merge this skill", "is my tool redundant with X", "is it just a reskin of an
+  existing tool", "audit my skill portfolio strategically", "which of these repos earn their
+  keep", "should I keep building this", "is there real differentiation here", "are any of my
+  skills pointless", or wants a kill/consolidate call across projects, even if they never say
+  "existence". Also when deciding whether to START or KEEP BUILDING something, or when projects
+  overlap each other or the wider ecosystem. Placement: "which of my skills should go in repo X",
+  "scan my skills and tell me what to add or update in these repos", "where should this new skill
+  live", "find skills in the wrong bundle or duplicated across repos", "which repos have stale
+  copies of skills I've improved locally", or to reorganize or consolidate a multi-repo skill
+  portfolio. NOT for: polishing READMEs/versions or facts; unused skills (/skill-doctor); one
+  skill's quality (schliff); syncing installed skills (skill-sync); building a skill
+  (skill-creator); reviewing what a plan, diff or document says (agent-review-panel).
 author: wan-huiyan
-version: 1.2.0
-date: 2026-12-23
+version: 1.3.0
+date: 2026-12-24
 last_verified: 2026-06-01
 ---
 
@@ -58,14 +58,24 @@ The two things that make this review sharp — and that no sibling skill does �
 | If the question is… | Use |
 |---|---|
 | **Should this exist at all? Is it redundant / a reskin / worth my time?** | **this skill** |
+| **Which repo should this skill live in? Which published copy is stale?** | this skill, [Placement](#placement-which-repo-a-skill-belongs-in) |
 | Is each project *well-built*? (READMEs, factual errors, versions) | a normal edit or code review |
 | Is this plan, diff or document *right*? | `agent-review-panel` |
-| Which skills are *unused / dormant*? (activity, HOT vs DORMANT) | `ecosystem-audit` |
+| Which skills are *unused / dormant*? | `/skill-doctor` (built into Claude Code) |
 | How structurally good is *one* skill? | `schliff` |
 | Build or publish a *new* skill | `skill-creator` |
 
 If the user's ask blends axes ("audit my portfolio"), name the axes and confirm which one they want
 before launching — existence review is expensive and answers a specific question.
+
+## Placement: which repo a skill belongs in
+
+A second, separate job: map a set of authored skills onto the repos that should hold them, as ADD /
+UPDATE (with direction) / CROSS-LINK lists per repo. It changes no repo.
+
+**Read [`references/placement.md`](references/placement.md) only when placement is asked**: where a skill
+should live, what to add or update in a repo, or which skills are duplicated, misplaced or stale across
+repos. Then follow that file and skip the verdict workflow below.
 
 ## The verdict vocabulary (use exactly these)
 
