@@ -6,10 +6,11 @@ list of findings. **It does not see which arm produced them.**
 
 ## Steps
 
-1. From each run's output (arms A and B: `result` in the JSON; arms C and D: `review_panel_report.md`),
-   copy every finding the reviewer asserts as a problem into a plain list: line, and what is wrong. Drop
-   reviewer names, severity labels, banners and praise. For the panel, take the final report only, not
-   findings the judge rejected.
+1. From each run's output (arms A and B: `result` in the JSON; arms C and D: `review_panel_report.md`;
+   arm E: the chairman's verdict in `council-transcript-*.md`), copy every finding the reviewer asserts
+   as a problem into a plain list: line, and what is wrong. Drop reviewer names, severity labels, banners
+   and praise. For the panel, take the final report only, not findings the judge rejected. For the
+   council, take the chairman's verdict only, not what single advisors or peer reviewers said.
 2. Give the grader that list under a random label. Keep the label-to-run table yourself.
 3. For each finding the grader sets `match`:
    - a fault id (`plan-F1`) when the finding meets that entry's `counts_if`. Naming the right line with
@@ -19,7 +20,8 @@ list of findings. **It does not see which arm produced them.**
    - `other-false` when it is wrong: a false alarm.
    One finding that states two problems becomes two entries.
 4. Fill in `arm`, `document`, `run`, `cost_usd` (`total_cost_usd`), `minutes` (`duration_ms / 60000`),
-   the model id, and for arms C and D `debate_ran` from the check in `arms/README.md`.
+   the model id, for arms C and D `debate_ran`, and for arm E `peer_review_ran`, from the checks in
+   `arms/README.md`.
 5. `node score.mjs <folder>`.
 
 If many findings come out `other-valid`, the key is missing real problems: add them, say so in the

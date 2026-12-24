@@ -15,8 +15,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ARMS = ["single", "code-review", "panel-no-debate", "panel-debate"];
-const DEBATE = { "panel-no-debate": false, "panel-debate": true };
+const ARMS = ["single", "code-review", "panel-no-debate", "panel-debate", "llm-council"];
+/** Arms that must show they ran as designed: the result field that says so, and the value it needs. */
+const AS_DESIGNED = {
+  "panel-no-debate": ["debate_ran", false],
+  "panel-debate": ["debate_ran", true],
+  "llm-council": ["peer_review_ran", true],
+};
 /** Documents the built-in code review is not designed for. */
 const OUTSIDE_CODE_REVIEW = ["plan", "policy"];
 
@@ -66,8 +71,9 @@ export function score(results, documents) {
       left.push(`${id}: the run failed`);
       continue;
     }
-    if (Object.hasOwn(DEBATE, result.arm) && result.debate_ran !== DEBATE[result.arm]) {
-      left.push(`${id}: not run as designed (debate_ran is ${JSON.stringify(result.debate_ran)}, this arm needs ${DEBATE[result.arm]})`);
+    const [field, needed] = AS_DESIGNED[result.arm] ?? [];
+    if (field && result[field] !== needed) {
+      left.push(`${id}: not run as designed (${field} is ${JSON.stringify(result[field])}, this arm needs ${needed})`);
       continue;
     }
     const doc = documents[result.document];
@@ -101,7 +107,7 @@ const show = (v, digits = 1) => (v === null ? "not recorded" : digits === 2 ? v.
 
 function totals(title, docs, { cells }, documents) {
   const lines = [`## ${title}`, ""];
-  if (!docs.length) return [...lines, "No document has a valid run from all four arms.", ""];
+  if (!docs.length) return [...lines, "No document has a valid run from all five arms.", ""];
   const planted = docs.reduce((a, d) => a + documents[d].faults.length, 0);
   lines.push(`Documents: ${docs.join(", ")}. Planted faults: ${planted}. Each figure is the mean per run, summed over documents.`, "");
   lines.push("| Arm | Found | Missed | False alarms | Other real | Cost (USD) | Minutes |", "|---|---|---|---|---|---|---|");

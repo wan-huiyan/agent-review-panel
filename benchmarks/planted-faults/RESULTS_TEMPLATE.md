@@ -23,3 +23,4 @@ State ties and losses plainly. Say whether debate (D against C) changed what was
 - The faults were written by the maker of the panel, with Claude, so a Claude reviewer may find them
   unusually easy or hard.
 - Arm B is outside its design on the plan and the policy. Arm C is not a supported mode of the panel.
+- Arm E is a council skill built to weigh decisions, not to review files.

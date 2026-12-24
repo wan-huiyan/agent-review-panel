@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * Builds a throwaway workspace for the four arms, outside this repository.
+ * Builds a throwaway workspace for the five arms, outside this repository.
  *
  *   node prepare.mjs <new-folder> [--runs N]
  *
  * <new-folder>/plugin        the plugin, holding only .claude-plugin/ and skills/
+ * <new-folder>/council       a wrapper plugin for arm e's skill, empty until fetch-council.sh runs
+ * <new-folder>/fetch-council.sh   fetches that skill from its own repository at a pinned commit
  * <new-folder>/config        an empty CLAUDE_CONFIG_DIR (log in once before running)
  * <new-folder>/w/<arm>/<doc>/<run>/   one file under review each (arm b also has a git history)
  * <new-folder>/raw           where commands.sh writes each run's JSON output
@@ -22,6 +24,12 @@ export const ARMS = {
   "code-review": { folder: "b", prompt: "b-code-review.txt" },
   "panel-no-debate": { folder: "c", prompt: "c-panel-no-debate.txt" },
   "panel-debate": { folder: "d", prompt: "d-panel-debate.txt" },
+  "llm-council": { folder: "e", prompt: "e-llm-council.txt" },
+};
+/** Arm e's skill is someone else's work. It is fetched from its own repository, never kept in this one. */
+export const COUNCIL = {
+  url: "https://github.com/tenfoldmarc/llm-council-skill.git",
+  commit: "0dc03275b0ddf542545da3a9684510fff31df353",
 };
 const GIT_READS = "Bash(git diff:*),Bash(git log:*),Bash(git status:*),Bash(git show:*)";
 const TOOLS = {
@@ -29,6 +37,7 @@ const TOOLS = {
   "code-review": `Read,Glob,Grep,Skill,Agent,${GIT_READS}`,
   "panel-no-debate": `Read,Glob,Grep,Skill,Agent,Write,Edit,${GIT_READS}`,
   "panel-debate": `Read,Glob,Grep,Skill,Agent,Write,Edit,${GIT_READS}`,
+  "llm-council": `Read,Glob,Grep,Skill,Agent,Write,Edit,${GIT_READS}`,
 };
 
 /** No arm gets the web. The one-reviewer arm also cannot start other agents. */
@@ -87,11 +96,43 @@ function main(argv) {
   if (process.env.CLAUDE_CONFIG_DIR) deny.push(`Read(/${resolve(process.env.CLAUDE_CONFIG_DIR)}/**)`);
   writeFileSync(join(out, "config", "settings.json"), JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true, deny } }, null, 2) + "\n");
 
+  // Which --plugin-dir each arm gets; an arm not listed here gets none.
+  const pluginDirs = { "panel-no-debate": join(out, "plugin"), "panel-debate": join(out, "plugin"), "llm-council": join(out, "council") };
+  const councilSkill = join(out, "council", "skills", "llm-council");
+  mkdirSync(join(out, "council", ".claude-plugin"), { recursive: true });
+  mkdirSync(councilSkill, { recursive: true });
+  writeFileSync(join(out, "council", ".claude-plugin", "plugin.json"), JSON.stringify({ name: "council", version: "0.0.0", description: "Holds the llm-council skill for one arm." }, null, 2) + "\n");
+  // Run from a git hook, GIT_DIR and friends would point git at the caller's repository.
+  const noGitEnv = "unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE";
+  writeFileSync(
+    join(out, "fetch-council.sh"),
+    [
+      "#!/usr/bin/env bash",
+      "# Fetches the llm-council skill from its own repository at a pinned commit. Free; needs the network.",
+      "set -eu",
+      noGitEnv,
+      `dir=${quote(councilSkill)}`,
+      'git init -q "$dir"',
+      `git -C "$dir" fetch -q --depth 1 ${quote(COUNCIL.url)} ${COUNCIL.commit}`,
+      `git -C "$dir" checkout -q --detach ${COUNCIL.commit}`,
+      'test -f "$dir/SKILL.md"',
+      `echo "llm-council fetched at ${COUNCIL.commit}"`,
+    ].join("\n") + "\n",
+    { mode: 0o755 }
+  );
+
   const commands = [
     "#!/usr/bin/env bash",
     "# One fresh session per line. Log in once first:  CLAUDE_CONFIG_DIR=" + quote(join(out, "config")) + " claude   then /login",
     "set -u",
     ': "${MODEL:=opus}"',
+    noGitEnv,
+    "# Arm e must run the pinned, unchanged skill. Without it nothing starts.",
+    `council=${quote(councilSkill)}`,
+    `if [ ! -f "$council/SKILL.md" ] || [ "$(git -C "$council" rev-parse HEAD 2>/dev/null)" != ${COUNCIL.commit} ] || [ -n "$(git -C "$council" status --porcelain 2>/dev/null)" ]; then`,
+    `  echo ${quote(`llm-council is not in place at its pinned commit: run bash ${join(out, "fetch-council.sh")} first`)} >&2`,
+    "  exit 2",
+    "fi",
     "",
   ];
   for (let run = 1; run <= runs; run++) {
@@ -108,8 +149,8 @@ function main(argv) {
         if (arm === "code-review") git(dir, "add", "--", file);
         const promptFile = join(out, "prompts", `${folder}-${doc}.txt`);
         writeFileSync(promptFile, readFileSync(join(HERE, "arms", prompt), "utf-8").trim().replaceAll("{FILE}", file) + "\n");
-        // --add-dir lets the panel read its own reference files despite the read block.
-        const plugin = arm.startsWith("panel") ? ` --add-dir ${quote(join(out, "plugin"))} --plugin-dir ${quote(join(out, "plugin"))}` : "";
+        // --add-dir lets a skill read its own reference files despite the read block.
+        const plugin = pluginDirs[arm] ? ` --add-dir ${quote(pluginDirs[arm])} --plugin-dir ${quote(pluginDirs[arm])}` : "";
         commands.push(
           `(cd ${quote(dir)} && CLAUDE_CONFIG_DIR=${quote(join(out, "config"))} claude -p "$(cat ${quote(promptFile)})"` +
             ` --model "$MODEL" --effort high --permission-mode acceptEdits --allowedTools ${quote(TOOLS[arm])} --disallowedTools ${quote(DENIED[arm] ?? "WebSearch,WebFetch")}${plugin}` +
@@ -120,7 +161,7 @@ function main(argv) {
   }
   writeFileSync(join(out, "commands.sh"), commands.join("\n") + "\n", { mode: 0o755 });
   console.log(`${Object.keys(ARMS).length * Object.keys(documents).length * runs} runs prepared in ${out}`);
-  console.log(`Read ${join(out, "commands.sh")}, log in once, then run it.`);
+  console.log(`Run bash ${join(out, "fetch-council.sh")}, read ${join(out, "commands.sh")}, log in once, then run it.`);
 }
 
 main(process.argv.slice(2));

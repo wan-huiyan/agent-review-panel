@@ -61,7 +61,7 @@ function scoreWith(files) {
   return r;
 }
 
-const ARMS = ["single", "code-review", "panel-no-debate", "panel-debate"];
+const ARMS = ["single", "code-review", "panel-no-debate", "panel-debate", "llm-council"];
 const result = (arm, document, matches, extra = {}) => ({
   arm,
   document,
@@ -70,6 +70,7 @@ const result = (arm, document, matches, extra = {}) => ({
   cost_usd: 1,
   minutes: 2,
   debate_ran: arm === "panel-debate" ? true : arm === "panel-no-debate" ? false : null,
+  peer_review_ran: arm === "llm-council" ? true : null,
   findings: matches.map((match) => ({ summary: `says ${match}`, match })),
   ...extra,
 });
@@ -102,6 +103,17 @@ describe("benchmark: score.mjs", () => {
     assert.match(r.stdout, /No valid run for: single \/ sql; panel-no-debate \/ plan; panel-debate \/ plan\./);
     assert.match(r.stdout, /panel-debate \/ plan \/ run 1: not run as designed/);
     assert.match(r.stdout, /Documents: code, deploy, policy\. Planted faults: 15\./);
+  });
+
+  it("counts the council arm, and leaves out a council run without its peer review", () => {
+    const files = complete();
+    let r = scoreWith(files);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /\| llm-council \| 5 \| 20 \| 0 \|/);
+    files["llm-council.plan.json"] = result("llm-council", "plan", ["plan-F1"], { peer_review_ran: null });
+    r = scoreWith(files);
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stdout, /llm-council \/ plan \/ run 1: not run as designed \(peer_review_ran is null/);
   });
 
   it("accepts a reviewer that reported nothing only when it says so", () => {
@@ -181,16 +193,42 @@ describe("benchmark: prepare.mjs", () => {
     mkdirSync(bin);
     writeFileSync(join(bin, "claude"), '#!/bin/sh\nprintf \'{"cwd":"%s","prompt":"%s"}\' "$PWD" "$(printf %s "$2" | head -c 40)"\n');
     chmodSync(join(bin, "claude"), 0o755);
-    const run = spawnSync("bash", [join(out, "commands.sh")], { encoding: "utf-8", env: { PATH: `${bin}:/usr/bin:/bin` }, timeout: 60000 });
+    const start = () => spawnSync("bash", [join(out, "commands.sh")], { encoding: "utf-8", env: { PATH: `${bin}:/usr/bin:/bin` }, timeout: 60000 });
+
+    // Before the council skill is fetched, no run of any arm starts.
+    const early = start();
+    assert.equal(early.status, 2, early.stdout);
+    assert.match(early.stderr, /fetch-council\.sh/);
+    assert.deepEqual(readdirSync(join(out, "raw")), []);
+
+    // The fetch names the council's own repository and a full commit id, and keeps no copy here.
+    const fetch = readFileSync(join(out, "fetch-council.sh"), "utf-8");
+    assert.match(fetch, /fetch -q --depth 1 'https:\/\/github\.com\/tenfoldmarc\/llm-council-skill\.git' [0-9a-f]{40}\n/);
+    const pinned = fetch.match(/[0-9a-f]{40}/)[0];
+    assert.ok(!existsSync(join(HERE, "../../skills/llm-council")));
+
+    // Stand in for the fetched skill: a file, and a git that reports the given commit.
+    writeFileSync(join(out, "council/skills/llm-council/SKILL.md"), "stand-in");
+    const fakeGit = (sha) => {
+      writeFileSync(join(bin, "git"), `#!/bin/sh\ncase "$*" in *rev-parse*) echo ${sha} ;; esac\n`);
+      chmodSync(join(bin, "git"), 0o755);
+    };
+    fakeGit("0".repeat(40));
+    assert.equal(start().status, 2, "another commit must be refused");
+    fakeGit(pinned);
+    const run = start();
     assert.equal(run.status, 0, run.stderr);
     const raw = readdirSync(join(out, "raw"));
-    assert.equal(raw.length, 20);
+    assert.equal(raw.length, 25);
     const one = JSON.parse(readFileSync(join(out, "raw/code-review.sql.1.json"), "utf-8"));
     assert.equal(one.cwd, join(out, "w/b/sql/1"));
     assert.ok(one.prompt.startsWith("/code-review high"));
     const commands = readFileSync(join(out, "commands.sh"), "utf-8").split("\n").filter((l) => l.startsWith("(cd "));
     for (const line of commands) {
-      assert.equal(line.includes("--plugin-dir"), /\/w\/[cd]\//.test(line), line);
+      assert.equal(line.includes("--plugin-dir"), /\/w\/[cde]\//.test(line), line);
+      // Each arm gets only its own skill: the panel for c and d, the council for e.
+      assert.equal(line.includes(`--plugin-dir '${join(out, "plugin")}'`), /\/w\/[cd]\//.test(line), line);
+      assert.equal(line.includes(`--plugin-dir '${join(out, "council")}'`), /\/w\/e\//.test(line), line);
       const allowed = line.match(/--allowedTools '([^']*)'/)[1];
       assert.doesNotMatch(allowed, /(^|,)(Bash|WebSearch|WebFetch)(,|$)/, line);
       assert.match(line, /--disallowedTools 'WebSearch,WebFetch/, line);
