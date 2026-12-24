@@ -2,6 +2,19 @@
 
 All notable changes to Agent Review Panel.
 
+## [3.12.0] — 2026-12-24 — Skill placement moves in; a fifth benchmark arm
+
+- **`skill-portfolio-existence-review` 1.3.0** also answers which repo a skill should live in: ADD, UPDATE
+  and CROSS-LINK lists per repo. The steps come from the placement scan plugin in
+  claude-ecosystem-hygiene and are read from `references/placement.md` only when placement is asked. The
+  scan now uses at most 8 scan agents plus one reviewer. Unused skills are pointed at `/skill-doctor`.
+- **`benchmarks/planted-faults/`:** a fifth arm runs the public
+  [llm-council skill](https://github.com/tenfoldmarc/llm-council-skill), fetched from its own repository
+  at a pinned commit. 25 runs for one pass, 75 for three. Still not run; no results.
+- README: the title says what it is; the Cursor install puts `SKILL.md` directly in the skill folder.
+
+No panel phase, template or report format changed.
+
 ## [3.11.0] — 2026-12-23 — Existence review joins the plugin; a benchmark to run
 
 - **New skill `skill-portfolio-existence-review`**, moved in from its standalone repo and widened from
