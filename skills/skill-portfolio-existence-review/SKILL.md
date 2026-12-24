@@ -236,4 +236,4 @@ explicit (`git` / `gh` / manual / a named tool).
 
 ## Example
 
-[README.md](README.md) shows two verdicts that changed once someone checked a public page.
+[README.md](README.md) shows five verdicts that changed once someone checked a public source.
