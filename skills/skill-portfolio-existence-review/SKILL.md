@@ -2,7 +2,7 @@
 name: skill-portfolio-existence-review
 description: >
   Decide whether each project in a set should exist at all (skills, plugins, libraries, CLIs,
-  dashboards, product features): KEEP / CONSOLIDATE / KILL / PIVOT verdicts from an adversarial
+  dashboards, side projects, product features): KEEP / CONSOLIDATE / KILL / PIVOT verdicts from an adversarial
   panel, rivals WEB-VERIFIED ("is this a skin on a solved problem?"). Also places skills in
   repos. USE WHENEVER the user asks "do my published skills/repos make sense to exist", "should
   I keep / kill / merge this skill", "is my tool redundant with X", "is it just a reskin of an
